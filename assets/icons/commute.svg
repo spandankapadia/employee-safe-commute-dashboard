@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title desc">
+  <title id="title">Commute shield icon</title>
+  <desc id="desc">A simple shield with route line for employee safe commute.</desc>
+  <path fill="#0d5f78" d="M32 4 54 12v16c0 15-9 26-22 32C19 54 10 43 10 28V12L32 4Z"/>
+  <path fill="#fff" d="M21 42c-2 0-4-2-4-4s2-4 4-4h2c3 0 5-2 5-5s2-5 5-5h10v5H33v1c0 5-4 9-10 9h-2v3Zm22 0h-8v-5h8v5Z"/>
+</svg>

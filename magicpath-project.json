@@ -1,0 +1,12 @@
+{
+  "name": "Employee Safe Commute Dashboard",
+  "magicPathProjectId": "418268429976489984",
+  "owner": "spandan.kapadia@gmail.com",
+  "createdAt": "2026-06-18T08:06:08.468Z",
+  "localEntry": "index.html",
+  "cityDashboards": {
+    "mumbai": "cities/mumbai.html",
+    "delhi": "cities/delhi.html",
+    "bengaluru": "cities/bengaluru.html"
+  }
+}

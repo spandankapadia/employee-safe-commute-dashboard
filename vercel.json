@@ -1,0 +1,15 @@
+{
+  "crons": [
+    {
+      "path": "/api/scheduled-refresh",
+      "schedule": "*/10 * * * *"
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/originals/:path*",
+      "destination": "/",
+      "permanent": false
+    }
+  ]
+}

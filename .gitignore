@@ -1,0 +1,10 @@
+.npm-cache/
+.npm-cache-vercel/
+.git-publish/
+.gitconfig-codex
+.vercel-data/
+.appdata/
+.localappdata/
+.vercel/
+node_modules/
+*.log

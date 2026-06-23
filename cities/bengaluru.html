@@ -1,0 +1,1586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://firestore.googleapis.com; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bengaluru Intelligence · RMZ Millenia Commuter Brief</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;700;800&family=JetBrains+Mono:wght@300;400;500;700&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:         #060a0e;
+  --bg2:        #0a1018;
+  --bg3:        #0e1620;
+  --panel:      #101820;
+  --card:       #121e2a;
+  --border:     #1a2d40;
+  --border2:    #243d54;
+  --border3:    #2d4d68;
+
+  --text:       #8fb8cc;
+  --text-dim:   #3a6070;
+  --text-hi:    #d8eef8;
+  --text-muted: #2a4555;
+
+  /* Bangalore Metro line colours */
+  --purple:  #7b2d9e;
+  --green2:  #2e8b57;
+
+  /* Signal colours */
+  --sig-g:   #00e5a0;
+  --sig-a:   #ffaa00;
+  --sig-r:   #ff2d55;
+  --sig-b:   #3d9eff;
+
+  /* City accent — Bangalore garden city green */
+  --accent:  #00c97a;
+  --accent2: #ff6b1a;
+  --accent3: #3d9eff;
+
+  --namma-purple: #7b2d9e;
+  --namma-green:  #2e8b57;
+  --swr-red:      #c0392b;
+  --bbmp-orange:  #e67e22;
+
+  --font-head: 'Syne', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+  --font-body: 'DM Sans', sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Grid pattern background */
+body::before {
+  content: '';
+  position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  background-image:
+    linear-gradient(rgba(0,201,122,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,201,122,0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+/* Vignette */
+body::after {
+  content: '';
+  position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  background: radial-gradient(ellipse at center, transparent 40%, rgba(6,10,14,0.85) 100%);
+}
+
+/* ═══════ SPLASH ═══════ */
+#splash {
+  position: fixed; inset: 0; z-index: 10000;
+  background: var(--bg);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 22px;
+  transition: opacity 0.6s ease;
+}
+#splash.out { opacity: 0; pointer-events: none; }
+
+.sp-ring {
+  width: 80px; height: 80px;
+  border: 2px solid var(--border2);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: sp-spin 1.2s linear infinite;
+  position: relative;
+}
+.sp-ring::before {
+  content: '🌿';
+  position: absolute; top: 50%; left: 50%;
+  transform: translate(-50%,-50%);
+  font-size: 1.6rem;
+  animation: sp-spin 1.2s linear infinite reverse;
+}
+@keyframes sp-spin { to { transform: rotate(360deg); } }
+
+.sp-title {
+  font-family: var(--font-head);
+  font-size: clamp(1.6rem,6vw,2.8rem);
+  font-weight: 800;
+  color: var(--text-hi);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-align: center;
+  line-height: 1;
+}
+.sp-title span {
+  display: block;
+  font-size: 0.32em;
+  letter-spacing: 0.35em;
+  color: var(--accent);
+  font-weight: 400;
+  margin-top: 8px;
+  font-family: var(--font-mono);
+}
+
+.sp-handles {
+  display: flex; gap: 8px; flex-wrap: wrap;
+  justify-content: center; max-width: 400px;
+}
+.sp-handle {
+  font-family: var(--font-mono);
+  font-size: 0.52rem; padding: 2px 9px;
+  border: 1px solid var(--border2);
+  border-radius: 1px; color: var(--text-dim);
+  animation: sp-pulse 2s ease-in-out infinite;
+}
+.sp-handle:nth-child(2n){animation-delay:0.3s}
+.sp-handle:nth-child(3n){animation-delay:0.6s}
+@keyframes sp-pulse { 0%,100%{opacity:0.4;border-color:var(--border)} 50%{opacity:1;border-color:var(--accent)} }
+
+.sp-msg {
+  font-family: var(--font-mono);
+  font-size: 0.62rem; color: var(--text-dim);
+  letter-spacing: 0.18em; text-transform: uppercase;
+  animation: blink 1s steps(1) infinite;
+}
+@keyframes blink { 50%{opacity:0} }
+
+.sp-bar {
+  width: 280px; height: 1px; background: var(--border);
+  overflow: hidden;
+}
+.sp-bar::after {
+  content: ''; display: block; width: 40%; height: 100%;
+  background: linear-gradient(90deg,transparent,var(--accent),transparent);
+  animation: sp-sweep 1.8s ease-in-out infinite;
+}
+@keyframes sp-sweep { 0%{transform:translateX(-200%)} 100%{transform:translateX(400%)} }
+
+/* ═══════ HEADER ═══════ */
+.header {
+  position: sticky; top: 0; z-index: 200;
+  background: rgba(6,10,14,0.95);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border2);
+  position: relative; z-index: 200;
+}
+
+.hdr-top {
+  padding: 10px 24px 8px;
+  display: flex; align-items: center; gap: 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.hdr-logo {
+  font-family: var(--font-head);
+  font-size: clamp(1rem,3.5vw,1.5rem);
+  font-weight: 800; letter-spacing: 0.06em;
+  text-transform: uppercase; color: var(--text-hi);
+  white-space: nowrap;
+}
+.hdr-logo em { color: var(--accent); font-style: normal; }
+
+.hdr-pipe { width:1px; height:24px; background:var(--border2); flex-shrink:0; }
+
+.hdr-sub {
+  font-family: var(--font-mono);
+  font-size: 0.54rem; color: var(--text-dim);
+  letter-spacing: 0.12em; text-transform: uppercase;
+  line-height: 1.4;
+}
+
+.hdr-grow { flex: 1; }
+
+.hdr-clock {
+  font-family: var(--font-mono);
+  font-size: 0.78rem; color: var(--accent);
+  letter-spacing: 0.1em; text-align: right;
+}
+.hdr-date {
+  font-family: var(--font-mono);
+  font-size: 0.54rem; color: var(--text-dim);
+  text-align: right;
+}
+
+.refresh-btn {
+  background: transparent;
+  border: 1px solid var(--border2); color: var(--text-dim);
+  font-family: var(--font-mono); font-size: 0.56rem;
+  padding: 5px 12px; cursor: pointer;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  transition: all 0.2s; border-radius: 1px;
+  white-space: nowrap;
+}
+.refresh-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+/* NAV */
+.hdr-nav {
+  padding: 5px 24px;
+  display: flex; gap: 4px; flex-wrap: wrap;
+}
+.nav-btn {
+  font-family: var(--font-mono);
+  font-size: 0.55rem; font-weight: 500;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  padding: 3px 11px; border: 1px solid; border-radius: 1px;
+  cursor: pointer; background: transparent;
+  transition: all 0.2s;
+}
+.nb-focus  { color: var(--accent);  border-color: var(--accent);  }
+.nb-wx     { color: var(--accent3); border-color: var(--accent3); }
+.nb-tr     { color: var(--accent2); border-color: var(--accent2); }
+.nb-metro  { color: #b388ff;        border-color: #b388ff; }
+.nb-flood  { color: var(--sig-r);   border-color: var(--sig-r); }
+.nb-road   { color: var(--bbmp-orange); border-color: var(--bbmp-orange); }
+.nb-social { color: #80cbc4;        border-color: #80cbc4; }
+.nb-week   { color: var(--text);    border-color: var(--border2); }
+.nav-btn:hover { background: rgba(255,255,255,0.04); }
+
+/* ═══════ TICKER ═══════ */
+.ticker-bar {
+  background: rgba(255,45,85,0.12);
+  border-bottom: 1px solid rgba(255,45,85,0.3);
+  border-left: none;
+  padding: 7px 0; overflow: hidden; display: none;
+}
+.ticker-inner { display: flex; gap: 60px; animation: tk 40s linear infinite; white-space: nowrap; }
+@keyframes tk { 0%{transform:translateX(0)} 100%{transform:translateX(-50%)} }
+.tk-item { font-family: var(--font-mono); font-size: 0.65rem; color: var(--sig-r); flex-shrink:0; letter-spacing:0.06em; }
+.tk-item strong { color: #ff9aa2; }
+
+/* ═══════ PAGE ═══════ */
+.page {
+  position: relative; z-index: 1;
+  max-width: 1240px; margin: 0 auto;
+  padding: 20px 18px 60px;
+  display: flex; flex-direction: column; gap: 0;
+}
+
+/* ═══════ SECTION HEADERS ═══════ */
+.sec-hdr {
+  display: flex; align-items: center; gap: 10px;
+  padding: 18px 0 10px;
+  border-top: 1px solid var(--border);
+  margin-top: 18px;
+}
+.sec-hdr:first-child { border-top: none; margin-top: 0; padding-top: 10px; }
+
+.sec-tag {
+  font-family: var(--font-mono);
+  font-size: 0.58rem; font-weight: 700;
+  letter-spacing: 0.16em; text-transform: uppercase;
+  padding: 3px 10px; border: 1px solid; border-radius: 1px;
+}
+.st-focus  { color: var(--accent);  border-color: var(--accent);  background: rgba(0,201,122,0.07); }
+.st-wx     { color: var(--accent3); border-color: var(--accent3); background: rgba(61,158,255,0.07); }
+.st-tr     { color: var(--accent2); border-color: var(--accent2); background: rgba(255,107,26,0.07); }
+.st-metro  { color: #b388ff;        border-color: #b388ff;        background: rgba(179,136,255,0.07); }
+.st-flood  { color: var(--sig-r);   border-color: var(--sig-r);   background: rgba(255,45,85,0.07); }
+.st-road   { color: var(--bbmp-orange); border-color:var(--bbmp-orange); background:rgba(230,126,34,0.07); }
+.st-safe   { color: var(--sig-g);   border-color: var(--sig-g);   background: rgba(0,229,160,0.07); }
+.st-social { color: #80deea;        border-color: #80deea;        background: rgba(128,222,234,0.07); }
+.st-week   { color: var(--text);    border-color: var(--border2); background: var(--bg3); }
+
+.sec-title {
+  font-family: var(--font-head);
+  font-size: 0.95rem; font-weight: 700;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--text-hi);
+}
+.sec-rule { flex:1; height:1px; background:var(--border); }
+.sec-ts { font-family:var(--font-mono); font-size:0.52rem; color:var(--text-dim); letter-spacing:0.1em; }
+
+/* ═══════ FOCUS HERO ═══════ */
+.focus-hero {
+  background: var(--card);
+  border: 1px solid var(--border2);
+  border-top: 2px solid var(--accent);
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 0;
+  margin-bottom: 6px;
+  box-shadow: 0 0 40px rgba(0,201,122,0.06);
+}
+@media(max-width:600px){ .focus-hero{grid-template-columns:1fr;} }
+
+.fh-block {
+  padding: 16px 18px;
+  border-right: 1px solid var(--border);
+  position: relative; overflow: hidden;
+}
+.fh-block:last-child { border-right: none; }
+.fh-block::after {
+  content: '';
+  position: absolute; top: 0; right: 0;
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  transform: translate(15px,-15px);
+  opacity: 0.07;
+}
+.fh-block:nth-child(1)::after { background: var(--accent); }
+.fh-block:nth-child(3)::after { background: var(--namma-purple); }
+.fh-block:nth-child(5)::after { background: var(--swr-red); }
+
+.fh-label {
+  font-family: var(--font-mono);
+  font-size: 0.5rem; color: var(--text-dim);
+  letter-spacing: 0.18em; text-transform: uppercase;
+  margin-bottom: 6px;
+}
+.fh-status {
+  font-family: var(--font-head);
+  font-size: 1.2rem; font-weight: 700;
+  letter-spacing: 0.05em; line-height: 1;
+  margin-bottom: 5px;
+}
+.fh-note {
+  font-family: var(--font-body);
+  font-size: 0.7rem; color: var(--text);
+  line-height: 1.45; font-weight: 300;
+}
+.fs-ok   { color: var(--sig-g); }
+.fs-warn { color: var(--sig-a); }
+.fs-halt { color: var(--sig-r); }
+
+/* ═══════ CARDS ═══════ */
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 1px; overflow: hidden;
+  opacity: 0;
+  animation: card-in 0.45s ease forwards;
+}
+@keyframes card-in { to{opacity:1;transform:translateY(0)} from{opacity:0;transform:translateY(14px)} }
+
+.card-hdr {
+  padding: 9px 14px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 8px;
+  background: var(--bg3);
+}
+.ch-stripe { width:3px; height:20px; border-radius:1px; flex-shrink:0; }
+.ch-title {
+  font-family: var(--font-mono);
+  font-size: 0.65rem; font-weight: 700;
+  letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--text-hi);
+}
+.ch-badge {
+  font-family: var(--font-mono);
+  font-size: 0.52rem; font-weight: 600;
+  padding: 2px 8px; border-radius: 1px;
+  border: 1px solid; letter-spacing: 0.1em;
+  text-transform: uppercase; margin-left: auto;
+}
+.cb-ok   { color:var(--sig-g); border-color:var(--sig-g); background:rgba(0,229,160,0.06); }
+.cb-warn { color:var(--sig-a); border-color:var(--sig-a); background:rgba(255,170,0,0.06); }
+.cb-halt { color:var(--sig-r); border-color:var(--sig-r); background:rgba(255,45,85,0.06); }
+.cb-blk  { color:#b388ff; border-color:#b388ff; background:rgba(179,136,255,0.06); }
+
+.card-body { padding: 14px; }
+
+/* ═══════ GRID LAYOUTS ═══════ */
+.twin { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.triple { display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; }
+@media(max-width:720px){ .twin{grid-template-columns:1fr;} .triple{grid-template-columns:1fr 1fr;} }
+@media(max-width:480px){ .triple{grid-template-columns:1fr;} }
+
+/* ═══════ ALERT ITEMS ═══════ */
+.a-list { list-style:none; display:flex; flex-direction:column; gap:5px; }
+.a-item {
+  display: grid; grid-template-columns: 18px 1fr;
+  gap: 8px; align-items: start;
+  padding: 8px 10px;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  font-size: 0.79rem; line-height: 1.55;
+  color: var(--text); transition: border-color 0.15s;
+}
+.a-item:hover { border-color: var(--border2); }
+.a-item.sr { border-left:3px solid var(--sig-r); }
+.a-item.sa { border-left:3px solid var(--sig-a); }
+.a-item.sg { border-left:3px solid var(--sig-g); }
+.a-item.sb { border-left:3px solid #b388ff; }
+.a-item.st { border-left:3px solid var(--accent3); }
+.ai { font-size:0.82rem; padding-top:2px; }
+.at strong { font-weight:600; color:var(--text-hi); }
+.at em { font-style:italic; color:var(--text-dim); font-size:0.74rem; }
+
+/* ═══════ WEATHER STATS ═══════ */
+.wx-stats {
+  display: grid; grid-template-columns: repeat(4,1fr);
+  gap: 1px; background: var(--border);
+  border: 1px solid var(--border);
+  margin-bottom: 12px;
+}
+.wxs {
+  background: var(--bg3); padding: 9px 10px; text-align:center;
+}
+.wxs-lbl {
+  font-family: var(--font-mono);
+  font-size: 0.5rem; color: var(--text-dim);
+  text-transform: uppercase; letter-spacing: 0.12em;
+  margin-bottom: 4px;
+}
+.wxs-val {
+  font-family: var(--font-head);
+  font-size: 1.25rem; font-weight: 700;
+  color: var(--text-hi); line-height: 1;
+}
+.wxs-u { font-family:var(--font-mono); font-size:0.55rem; color:var(--text-dim); }
+@media(max-width:480px){ .wx-stats{grid-template-columns:repeat(2,1fr);} }
+
+/* Heat/feels bar */
+.fi-bar {
+  height: 10px;
+  background: linear-gradient(to right,#a8d8c0,#fff176,#ffcc80,#ef9a9a,#b71c1c);
+  border: 1px solid var(--border); border-radius: 1px;
+  position: relative; margin: 6px 0 12px;
+}
+.fi-marker {
+  position: absolute; top: -5px;
+  width: 2px; height: 20px;
+  background: var(--accent); border-radius: 1px;
+  transform: translateX(-50%);
+  box-shadow: 0 0 6px var(--accent);
+  transition: left 0.7s ease;
+}
+.fi-labels {
+  display: flex; justify-content: space-between;
+  font-family: var(--font-mono); font-size: 0.48rem;
+  color: var(--text-dim); margin-top: -8px;
+}
+
+/* IMD badge */
+.imd-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-family: var(--font-mono); font-size: 0.6rem;
+  padding: 5px 12px; border: 1px solid; border-radius: 1px;
+  text-transform: uppercase; letter-spacing: 0.1em;
+  margin-left: auto;
+}
+.imd-g { color:var(--sig-g); border-color:var(--sig-g); background:rgba(0,229,160,0.07); }
+.imd-y { color:#ffe082; border-color:#ffe082; background:rgba(255,224,130,0.07); }
+.imd-a { color:var(--sig-a); border-color:var(--sig-a); background:rgba(255,170,0,0.07); }
+.imd-r { color:var(--sig-r); border-color:var(--sig-r); background:rgba(255,45,85,0.07); }
+
+/* ═══════ METRO STATUS STRIP ═══════ */
+.metro-strip {
+  display: grid; grid-template-columns: repeat(4,1fr);
+  gap: 0; border: 1px solid var(--border);
+  background: var(--border); margin-bottom: 10px;
+}
+@media(max-width:600px){ .metro-strip{grid-template-columns:repeat(2,1fr);} }
+
+.ms-card {
+  background: var(--card); padding: 10px 12px;
+  border-right: 1px solid var(--border);
+}
+.ms-card:last-child { border-right:none; }
+
+.ms-tag {
+  font-family: var(--font-mono);
+  font-size: 0.5rem; font-weight: 700;
+  letter-spacing: 0.12em; text-transform: uppercase;
+  padding: 2px 7px; border-radius: 1px;
+  display: inline-block; margin-bottom: 5px; color: #fff;
+}
+
+.ms-sig {
+  display: flex; align-items: center; gap: 5px;
+  font-family: var(--font-mono); font-size: 0.6rem;
+  font-weight: 600; text-transform: uppercase;
+  letter-spacing: 0.08em; margin-bottom: 4px;
+}
+.sig-dot { width:7px; height:7px; border-radius:50%; flex-shrink:0; }
+.ms-ok   .sig-dot { background:var(--sig-g); box-shadow:0 0 6px var(--sig-g); }
+.ms-warn .sig-dot { background:var(--sig-a); animation:ab 1.3s ease-in-out infinite; }
+.ms-halt .sig-dot { background:var(--sig-r); animation:rf 0.7s steps(1) infinite; }
+@keyframes ab { 0%,100%{opacity:1} 50%{opacity:0.3} }
+@keyframes rf { 50%{opacity:0} }
+.ms-ok   .ms-sig { color:var(--sig-g); }
+.ms-warn .ms-sig { color:var(--sig-a); }
+.ms-halt .ms-sig { color:var(--sig-r); }
+.ms-note { font-family:var(--font-body); font-size:0.66rem; font-weight:300; color:var(--text-dim); line-height:1.35; font-style:italic; }
+
+/* ═══════ HOTSPOT GRID ═══════ */
+.hs-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(185px,1fr)); gap:8px; }
+.hs-card {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-top: 2px solid;
+  padding: 10px 12px;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+.hs-card:hover { transform:translateY(-2px); box-shadow:0 4px 20px rgba(0,0,0,0.3); }
+.hs-r { border-top-color:var(--sig-r); }
+.hs-a { border-top-color:var(--sig-a); }
+.hs-g { border-top-color:var(--sig-g); }
+
+.hs-name {
+  font-family: var(--font-head);
+  font-size: 0.88rem; font-weight: 700;
+  color: var(--text-hi); margin-bottom:3px;
+}
+.hs-tags { display:flex; gap:4px; flex-wrap:wrap; margin-bottom:5px; }
+.hs-tag {
+  font-family: var(--font-mono);
+  font-size: 0.46rem; padding:1px 6px;
+  border:1px solid; border-radius:10px;
+  text-transform: uppercase; letter-spacing:0.08em;
+}
+.hs-note { font-size:0.7rem; font-weight:300; color:var(--text-dim); line-height:1.4; }
+
+/* ═══════ ROAD WORKS ═══════ */
+.rw-list { list-style:none; display:flex; flex-direction:column; gap:6px; }
+.rw-item {
+  display: grid; grid-template-columns:22px 1fr auto;
+  gap: 8px; align-items:start;
+  padding: 8px 10px;
+  background: var(--bg3); border:1px solid var(--border);
+  border-left: 3px solid var(--bbmp-orange);
+}
+.rw-icon { font-size:0.85rem; padding-top:1px; }
+.rw-txt { font-size:0.77rem; font-weight:300; color:var(--text); line-height:1.5; }
+.rw-txt strong { font-weight:600; color:var(--text-hi); }
+.rw-eta {
+  font-family: var(--font-mono); font-size:0.52rem;
+  color:var(--bbmp-orange); letter-spacing:0.08em;
+  text-transform:uppercase; white-space:nowrap; padding-top:2px;
+}
+
+/* ═══════ SOCIAL ═══════ */
+.soc-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(255px,1fr)); gap:10px; }
+.soc-card {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  padding: 12px 14px; border-left: 2px solid;
+}
+.soc-top { display:flex; align-items:center; gap:8px; margin-bottom:7px; }
+.soc-handle { font-family:var(--font-mono); font-size:0.64rem; font-weight:700; }
+.soc-type { font-family:var(--font-mono); font-size:0.5rem; color:var(--text-dim); text-transform:uppercase; letter-spacing:0.1em; margin-left:auto; }
+.soc-content { font-size:0.77rem; font-weight:300; color:var(--text); line-height:1.5; }
+.soc-time { font-family:var(--font-mono); font-size:0.52rem; color:var(--text-dim); margin-top:6px; }
+
+/* ═══════ SAFETY TIPS ═══════ */
+.safe-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:8px; }
+.safe-card {
+  background: var(--bg3); border:1px solid var(--border);
+  padding:10px 12px; display:grid;
+  grid-template-columns:26px 1fr; gap:8px; align-items:start;
+}
+.safe-icon { font-size:1rem; padding-top:1px; }
+.safe-title { font-family:var(--font-mono); font-size:0.62rem; font-weight:700; text-transform:uppercase; letter-spacing:0.08em; color:var(--text-hi); margin-bottom:3px; }
+.safe-note { font-size:0.72rem; font-weight:300; color:var(--text-dim); line-height:1.4; }
+
+/* ═══════ JOURNEY CHECKER ═══════ */
+.jf { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
+.jf-in {
+  flex:1; min-width:150px;
+  background: var(--bg3); border:1px solid var(--border2);
+  color: var(--text-hi); font-family:var(--font-mono); font-size:0.74rem;
+  padding:9px 12px; outline:none; transition:border-color 0.2s; border-radius:1px;
+}
+.jf-in:focus { border-color:var(--accent); box-shadow:0 0 0 2px rgba(0,201,122,0.12); }
+.jf-in::placeholder { color:var(--text-dim); }
+.jf-sel {
+  background: var(--bg3); border:1px solid var(--border2);
+  color: var(--text-hi); font-family:var(--font-mono); font-size:0.74rem;
+  padding:9px 12px; outline:none; cursor:pointer; border-radius:1px;
+}
+.jf-btn {
+  background: var(--accent); color:var(--bg);
+  border:none; font-family:var(--font-head); font-size:0.9rem;
+  font-weight:700; letter-spacing:0.12em; text-transform:uppercase;
+  padding:9px 22px; cursor:pointer; transition:all 0.2s; border-radius:1px;
+}
+.jf-btn:hover { background:var(--text-hi); }
+.jf-btn:disabled { opacity:0.5; cursor:not-allowed; }
+.jf-result {
+  background: var(--bg3); border:1px solid var(--border2);
+  border-left:3px solid var(--accent); padding:12px 14px; display:none;
+}
+.jf-result.show { display:block; }
+.jf-result p { font-size:0.79rem; font-weight:300; color:var(--text); line-height:1.6; margin-bottom:5px; }
+.jf-result p:last-child { margin-bottom:0; }
+.jf-result strong { font-weight:600; color:var(--accent); }
+
+.spin {
+  display:inline-block; width:11px; height:11px;
+  border:2px solid var(--border); border-top-color:var(--accent);
+  border-radius:50%; animation:spin 0.7s linear infinite;
+  vertical-align:middle; margin-right:6px;
+}
+@keyframes spin { to{transform:rotate(360deg)} }
+
+/* ═══════ PEAK BAR ═══════ */
+.peak-row { display:flex; overflow-x:auto; padding-bottom:4px; }
+.ph-slot { flex-shrink:0; width:50px; border-right:1px solid var(--border); text-align:center; padding:4px 0; }
+.ph-slot:last-child { border-right:none; }
+.ph-slot.ph-now { background:rgba(0,201,122,0.06); }
+.ph-h { font-family:var(--font-mono); font-size:0.48rem; color:var(--text-dim); margin-bottom:3px; }
+.ph-bar { height:36px; margin:0 5px; position:relative; }
+.ph-fill { position:absolute; bottom:0; left:0; right:0; border-radius:1px 1px 0 0; transition:height 0.5s ease; }
+.ph-peak .ph-fill { background:var(--sig-r); }
+.ph-high .ph-fill { background:var(--sig-a); }
+.ph-mod  .ph-fill { background:var(--accent); opacity:0.7; }
+.ph-low  .ph-fill { background:var(--border2); }
+.ph-lbl { font-family:var(--font-mono); font-size:0.45rem; color:var(--text-dim); margin-top:2px; text-transform:uppercase; }
+.ph-now .ph-lbl { color:var(--accent); font-weight:700; }
+
+/* ═══════ WEEK TABLE ═══════ */
+.wk-tbl { width:100%; border-collapse:collapse; font-family:var(--font-body); font-size:0.77rem; }
+.wk-tbl th { font-family:var(--font-mono); font-size:0.52rem; text-transform:uppercase; letter-spacing:0.12em; color:var(--text-dim); padding:7px 10px; text-align:left; border-bottom:1px solid var(--border2); white-space:nowrap; }
+.wk-tbl td { padding:8px 10px; border-bottom:1px solid var(--border); color:var(--text); font-weight:300; vertical-align:top; line-height:1.4; }
+.wk-tbl tr.today td { background:rgba(0,201,122,0.04); }
+.wk-tbl tr.today td:first-child { border-left:2px solid var(--accent); }
+.wk-tbl tr:hover td { background:rgba(255,255,255,0.02); }
+
+.rp { display:inline-flex; align-items:center; gap:4px; font-family:var(--font-mono); font-size:0.5rem; padding:2px 7px; border-radius:10px; border:1px solid; text-transform:uppercase; letter-spacing:0.08em; white-space:nowrap; }
+.rp-h { color:var(--sig-r); border-color:var(--sig-r); background:rgba(255,45,85,0.08); }
+.rp-m { color:var(--sig-a); border-color:var(--sig-a); background:rgba(255,170,0,0.08); }
+.rp-l { color:var(--sig-g); border-color:var(--sig-g); background:rgba(0,229,160,0.08); }
+
+/* ═══════ MEGA BLOCK ═══════ */
+.mb-card {
+  background: rgba(179,136,255,0.06);
+  border: 1px solid rgba(179,136,255,0.25);
+  border-left: 3px solid #b388ff;
+  padding: 12px 14px; margin-bottom: 6px;
+}
+.mb-title { font-family:var(--font-mono); font-size:0.75rem; font-weight:700; color:#b388ff; text-transform:uppercase; letter-spacing:0.08em; margin-bottom:5px; }
+.mb-detail { font-size:0.77rem; font-weight:300; color:var(--text); line-height:1.5; }
+
+/* ═══════ FOCUS GUIDANCE ═══════ */
+.fg-list { list-style:none; display:flex; flex-direction:column; gap:5px; }
+.fg-item {
+  display:grid; grid-template-columns:22px 1fr;
+  gap:8px; padding:9px 11px;
+  background: var(--bg3); border:1px solid var(--border);
+  border-left:3px solid var(--accent);
+  font-size:0.8rem; line-height:1.55; color:var(--text);
+}
+.fg-item strong { color:var(--text-hi); font-weight:600; }
+
+/* ═══════ FOOTER ═══════ */
+.pg-footer {
+  margin-top:24px; padding-top:16px;
+  border-top:1px solid var(--border);
+  display:flex; gap:14px; flex-wrap:wrap; align-items:center;
+}
+.pf-src {
+  display:flex; align-items:center; gap:5px;
+  font-family:var(--font-mono); font-size:0.54rem;
+  color:var(--text-dim); text-decoration:none; letter-spacing:0.08em;
+  transition:color 0.2s;
+}
+.pf-src:hover { color:var(--accent); }
+.pf-dot { width:4px; height:4px; border-radius:50%; background:var(--accent); flex-shrink:0; }
+.pf-note { flex:1; text-align:right; font-family:var(--font-mono); font-size:0.5rem; color:var(--text-dim); letter-spacing:0.06em; }
+</style>
+  <link rel="stylesheet" href="../assets/css/site.css">
+  <script src="../assets/js/config.js"></script>
+  <script src="../assets/js/safe-render.js"></script>
+  <script src="../assets/js/request-manager.js"></script>
+  <script src="../assets/js/source-registry.js"></script>
+  <script src="../assets/js/firestore-cache-client.js"></script>
+  <script src="../assets/js/normalized-alerts.js"></script>
+  <script src="../assets/js/data-freshness.js"></script>
+  <script src="../assets/js/source-verification.js"></script>
+  <script src="../assets/js/dashboard-domains.js"></script>
+  <script src="../assets/js/source-health.js"></script>
+  <script src="../assets/js/adapters/weather-adapter.js"></script>
+  <script src="../assets/js/adapters/traffic-adapter.js"></script>
+  <script src="../assets/js/adapters/transport-adapter.js"></script>
+  <script src="../assets/js/adapters/waterlogging-adapter.js"></script>
+  <script src="../assets/js/adapters/emergency-adapter.js"></script>
+  <script src="../assets/js/risk-engine.js"></script>
+  <script src="../assets/js/optional-ai-summary.js"></script>
+  <script src="../assets/js/dashboard-renderer.js"></script>
+  <script src="../assets/js/refresh-manager.js"></script>
+  <script src="../assets/js/journey-planner-ui.js"></script>
+  <script src="../assets/js/advisory-engine.js"></script>
+</head>
+<body>
+<nav class="escd-city-nav" aria-label="Employee Safe Commute Dashboard navigation">
+  <a class="escd-city-brand" href="../index.html" aria-label="Employee Safe Commute Dashboard home">
+    <span class="escd-brand-mark" aria-hidden="true">ESC</span>
+    <span><strong>Employee Safe Commute Dashboard</strong><small>Bengaluru Intelligence</small></span>
+  </a>
+  <div class="escd-city-links">
+    <a href="../index.html">Home</a>
+    <a href="mumbai.html">Mumbai</a>
+    <a href="delhi.html">Delhi</a>
+    <a href="bengaluru.html">Bengaluru</a>
+  </div>
+</nav>
+<section class="escd-dashboard-shell" aria-labelledby="escd-city-heading">
+  <div class="escd-dashboard-brief">
+    <p class="escd-kicker">Employee commute safety dashboard</p>
+    <h1 id="escd-city-heading">Bengaluru Intelligence</h1>
+    <p>Routine commute awareness for weather, road congestion, metro, rail, civic updates, and route checks.</p>
+    <p class="escd-disclaimer">Verify official sources before travel during severe weather or emergency conditions.</p>
+    <div class="escd-data-warning" role="status">Live data unavailable for Bengaluru. Demo mode is disabled by default.<small>Verify official weather, traffic, transport, and emergency sources before travel.</small></div>
+    <div data-rule-advisory data-city="Bengaluru" data-risk-level="unavailable" data-weather-status="Live weather unavailable" data-rain-intensity="Unavailable" data-traffic-status="Live traffic unavailable" data-transport-status="Live transport unavailable" data-source-freshness="demo" data-emergency-flag="false"></div>
+    <div class="escd-actions escd-actions-tight" aria-label="Dashboard quick actions">
+      <a class="escd-button escd-button-primary" href="#escd-city-heading">Open Bengaluru Dashboard</a>
+      <a class="escd-button" href="#escd-emergency-contacts">View Emergency Contacts</a>
+      <a class="escd-button" href="#escd-source-links">View Source Links</a>
+      <button class="escd-button" type="button" data-check-updates data-city="Bengaluru" data-refresh-result="bengaluru-refresh-result" data-refresh-lifecycle="bengaluru-refresh-lifecycle">Check for Updates</button>
+    </div>
+  </div>
+  <aside class="escd-dashboard-status" aria-label="Current dashboard status">
+    <div class="escd-risk-row">
+      <span>Commute Risk</span>
+      <strong class="escd-risk escd-risk-unavailable" data-city-risk="bengaluru" data-risk-for="bengaluru">Unavailable</strong>
+      <span class="escd-confidence" data-confidence-for="Bengaluru">Data confidence: checking</span>
+    </div>
+    <div class="escd-timestamp">
+      Last refresh attempt: <strong data-last-refresh-attempt>Loading...</strong><br>
+      Last successful fetch: <strong data-last-success-for="Bengaluru">Checking...</strong><br>
+      Last source verification: <strong data-last-verification-for="Bengaluru">Checking...</strong><br>
+      Data age: <strong data-data-age-for="Bengaluru">Checking...</strong><br>
+      Source freshness status: <strong data-source-freshness-for="Bengaluru">Checking...</strong>
+    </div>
+    <p class="escd-refresh-note">Checking sources asks the backend CAP endpoint for validated JSON. It does not guarantee that official agencies have published new updates.</p>
+    <div class="escd-refresh-result" id="bengaluru-refresh-result" role="status">No source recheck requested yet.</div>
+    <div id="bengaluru-refresh-lifecycle" data-refresh-lifecycle></div>
+    <div class="escd-source-status" id="escd-source-links" aria-label="Source status">
+      <h2>Source Status</h2>
+      <div data-source-health data-city="Bengaluru"></div>
+    </div>
+    <div class="escd-source-status" aria-label="Source verification">
+      <div data-source-verification data-city="Bengaluru"></div>
+    </div>
+    <div class="escd-emergency-box" id="escd-emergency-contacts">
+      <h2>Emergency Contacts</h2>
+      <p>Use official emergency services, local police, city disaster management, office security, and facilities contacts as applicable.</p>
+    </div>
+  </aside>
+</section>
+
+<!-- SPLASH -->
+<div id="splash">
+  <div class="sp-ring"></div>
+  <div class="sp-title">Bengaluru Intelligence<span>Garden City · RMZ Millenia Focus · Daily Briefing</span></div>
+  <div class="sp-handles">
+    <span class="sp-handle">@blrcitytraffic</span>
+    <span class="sp-handle">@BlrCityPolice</span>
+    <span class="sp-handle">@cpronammametro</span>
+    <span class="sp-handle">@SWRRLY</span>
+    <span class="sp-handle">@BBMPCOMM</span>
+    <span class="sp-handle">@GBA_office</span>
+    <span class="sp-handle">@KarnatakaSNDMC</span>
+    <span class="sp-handle">@NHAI_Official</span>
+  </div>
+  <div class="sp-bar"></div>
+  <div class="sp-msg" id="splash-msg">Contacting IMD · BBMP · NAMMA METRO · SWR...</div>
+</div>
+
+<!-- HEADER -->
+<header class="header" style="position:sticky;top:0;z-index:200">
+  <div class="hdr-top">
+    <div class="hdr-logo">Bengaluru <em>Intelligence</em></div>
+    <div class="hdr-pipe"></div>
+    <div class="hdr-sub">IMD · BBMP · Namma Metro · SWR · BTP<br>RMZ Millenia, Embassy Tech Village Focus</div>
+    <div class="hdr-grow"></div>
+    <div>
+      <div class="hdr-clock" id="hdr-clock">--:--:--</div>
+      <div class="hdr-date" id="hdr-date"></div>
+    </div>
+    <button class="refresh-btn" type="button" data-check-updates data-city="Bengaluru" data-refresh-result="bengaluru-refresh-result" data-refresh-lifecycle="bengaluru-refresh-lifecycle" title="Checking sources asks the backend CAP endpoint for validated JSON. It does not guarantee that official agencies have published new updates.">Check for Updates</button>
+  </div>
+  <div class="hdr-nav">
+    <button class="nav-btn nb-focus" data-action="scroll-to" data-target="s-focus">📍 RMZ Focus</button>
+    <button class="nav-btn nb-wx"    data-action="scroll-to" data-target="s-wx">🌡 Weather</button>
+    <button class="nav-btn nb-tr"    data-action="scroll-to" data-target="s-tr">🚗 Traffic</button>
+    <button class="nav-btn nb-metro" data-action="scroll-to" data-target="s-metro">🚇 Metro/Rail</button>
+    <button class="nav-btn nb-flood" data-action="scroll-to" data-target="s-flood">🌊 Waterlogging</button>
+    <button class="nav-btn nb-road"  data-action="scroll-to" data-target="s-road">🚧 Works</button>
+    <button class="nav-btn nb-social"data-action="scroll-to" data-target="s-social">📡 Live Feeds</button>
+    <button class="nav-btn nb-week"  data-action="scroll-to" data-target="s-week">📅 Weekly</button>
+  </div>
+</header>
+
+<!-- TICKER -->
+<div class="ticker-bar" id="ticker-bar">
+  <div class="ticker-inner" id="ticker-inner"></div>
+</div>
+
+<!-- PAGE -->
+<div class="page" id="page">
+  <div style="text-align:center;padding:80px 20px;color:var(--text-dim)">
+    <div style="font-family:var(--font-mono);font-size:0.7rem;letter-spacing:0.2em">LOADING BENGALURU INTELLIGENCE...</div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════
+// UTILS
+// ═══════════════════════════════════
+function scrollTo2(id){ const e=document.getElementById(id); if(e) e.scrollIntoView({behavior:'smooth',block:'start'}); }
+function setSplash(m){ const e=document.getElementById('splash-msg'); if(e) e.textContent=m; }
+
+function tick(){
+  const n=new Date();
+  document.getElementById('hdr-clock').textContent=n.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true});
+  document.getElementById('hdr-date').textContent=n.toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+}
+setInterval(tick,1000); tick();
+
+function heatIdx(T,RH){
+  const c=[-8.78,1.611,2.338,-0.146,-0.0123,-0.0164,0.00221,0.000725,-0.0000036];
+  return Math.round(c[0]+c[1]*T+c[2]*RH+c[3]*T*RH+c[4]*T*T+c[5]*RH*RH+c[6]*T*T*RH+c[7]*T*RH*RH+c[8]*T*T*RH*RH);
+}
+
+function sigCls(s,summary){ return normalizedStatusClass(s,'ms',summary); }
+function sigLbl(s,summary){ return normalizedStatusLabel(s,summary); }
+function riskPip(r){ return r==='high'?`<span class="rp rp-h">● HIGH</span>`:r==='med'?`<span class="rp rp-m">● MOD</span>`:`<span class="rp rp-l">● LOW</span>`; }
+
+const PEAK=[
+  {h:'06',p:20,c:'ph-mod'},{h:'07',p:55,c:'ph-high'},
+  {h:'08',p:90,c:'ph-peak'},{h:'09',p:100,c:'ph-peak'},
+  {h:'10',p:70,c:'ph-high'},{h:'11',p:40,c:'ph-mod'},
+  {h:'12',p:30,c:'ph-mod'},{h:'13',p:28,c:'ph-mod'},
+  {h:'14',p:30,c:'ph-mod'},{h:'15',p:35,c:'ph-mod'},
+  {h:'16',p:55,c:'ph-high'},{h:'17',p:80,c:'ph-peak'},
+  {h:'18',p:100,c:'ph-peak'},{h:'19',p:90,c:'ph-peak'},
+  {h:'20',p:55,c:'ph-high'},{h:'21',p:30,c:'ph-mod'},
+  {h:'22',p:15,c:'ph-low'},{h:'23',p:8,c:'ph-low'},
+];
+
+// ═══════════════════════════════════
+// Local rule-based advisory engine. No external service is called.
+function buildBengaluruRuleBasedAdvisory(){
+  const data=getDemoData();
+  const hour=new Date().getHours();
+  const peak=hour>=8&&hour<=10||hour>=18&&hour<=21;
+  const rainRisk=String(data.imd_level||'').toLowerCase().match(/orange|red/)||Number(data.weather?.rain_pct||0)>=50;
+  const metroWarn=[data.metro_rail_status?.purple,data.metro_rail_status?.green,data.metro_rail_status?.yellow,data.metro_rail_status?.swr].some(s=>s&&s.status!=='ok');
+  const advisory=window.CommuteAdvisoryEngine.generateAdvisory({
+    city:'Bengaluru',
+    riskLevel:rainRisk?'red':metroWarn||peak?'amber':'green',
+    weatherStatus:data.weather?.condition,
+    rainIntensity:(data.weather?.rain_pct||0)+'% rain probability',
+    trafficStatus:peak?'ORR and Silk Board peak congestion':'Routine city congestion',
+    transportStatus:metroWarn?'Metro/rail disruption requires verification':'Metro and rail operating status available',
+    sourceFreshness:'demo',
+    emergencyFlag:false,
+    lastUpdated:new Date().toLocaleString('en-IN',{timeZone:'Asia/Kolkata'})+' IST'
+  });
+  data.source_note='DEMO DATA � NOT LIVE � DO NOT USE FOR TRAVEL DECISIONS. '+advisory.summary;
+  data.imd_message+=' '+advisory.action;
+  return data;
+}
+
+// MAIN FETCH
+// ═══════════════════════════════════
+async function fetchAll(){
+  const client=window.FirestoreCacheClient;
+  if(!client||typeof client.getLatestAdvisory!=='function'){
+    console.warn('Bengaluru cache client unavailable.');
+    setSplash('Cached advisory unavailable � verify official sources before travel.');
+    return null;
+  }
+  const cached=await client.getLatestAdvisory('Bengaluru');
+  if(!cached||cached.status!=='cached'){
+    console.warn('Bengaluru cached advisory unavailable',cached);
+    setSplash('Cached advisory unavailable � verify official sources before travel.');
+    return null;
+  }
+  setSplash('Cached backend advisory loaded � source health shown below.');
+  return cached;
+}
+function renderUnavailableState(city){
+  const page=document.getElementById('page');
+  if(!page)return;
+  page.innerHTML=`<section class="escd-dashboard-shell">
+    <div class="escd-dashboard-brief">
+      <p class="escd-kicker">${city} commute safety</p>
+      <h1>Live advisory unavailable</h1>
+      <p>No reliable live data source is available right now, and demo data is disabled by configuration.</p>
+      <p class="escd-disclaimer">Verify official sources before travel during severe weather or emergency conditions.</p>
+      <div class="escd-data-warning" role="alert">This page is not showing normal Green / Amber / Red commute guidance because source freshness cannot be verified.</div>
+    </div>
+    <aside class="escd-dashboard-status">
+      <div class="escd-risk-row">
+        <span class="escd-risk escd-risk-unavailable">Unavailable</span>
+        <span class="escd-confidence">Data confidence: low</span>
+      </div>
+      <div class="escd-source-status">
+        <h2>Source Health</h2>
+        <div data-source-health data-city="${city}"></div>
+      </div>
+      <div class="escd-source-status">
+        <div data-source-verification data-city="${city}"></div>
+      </div>
+    </aside>
+  </section>`;
+  if(window.SourceHealth){
+    const target=page.querySelector('[data-source-health]');
+    const sources=window.SourceHealth.sourcesFromElement(target,new Date().toISOString());
+    target.replaceChildren(window.SourceHealth.renderSourceHealthElement(sources));
+    const verification=page.querySelector('[data-source-verification]');
+    if(verification&&window.SourceVerification){
+      verification.replaceChildren(window.SourceVerification.renderVerificationPanelElement(sources,city));
+    }
+  }
+}
+
+// DEMO DATA � NOT LIVE � DO NOT USE FOR TRAVEL DECISIONS.
+// ═══════════════════════════════════
+function getDemoData(){
+  return {
+    ticker_alerts:[],
+    imd_level:"yellow",
+    imd_message:"IMD Karnataka: Yellow alert — isolated thunderstorms expected over Bengaluru Urban and Rural districts in evening hours. Pre-monsoon convective activity increasing. Residents near low-lying areas advised to monitor.",
+    weather:{temp_c:29,feels_c:33,condition:"Partly Cloudy with Thunder Risk",humidity:68,wind:"SE 14 km/h",rain_pct:40,visibility:"Good (7 km)"},
+    weather_alerts:[
+      {icon:"⛈",sev:"a",text:"<strong>Yellow Alert — Thunderstorm Risk:</strong> IMD Karnataka flags isolated thunderstorms possible 4–9 PM over Bengaluru. Bellandur lake area and low-lying ORR zones at heightened flood risk."},
+      {icon:"🌡",sev:"a",text:"<strong>Feels like 33°C:</strong> Humidity at 68% makes outdoor travel uncomfortable. Pre-monsoon sultry conditions; heat exhaustion risk for pedestrians and two-wheeler riders."},
+      {icon:"🌧",sev:"a",text:"<strong>40% rain chance today</strong> — ORR Bellandur–Marathahalli, Koramangala, HSR Layout zones historically flood within 30–45 min of heavy showers. Have contingency route ready."},
+      {icon:"✅",sev:"g",text:"<strong>No Red Alert active:</strong> Normal commute possible this morning. Monitor conditions from 3 PM onwards as storm risk builds."}
+    ],
+    focus_status:{
+      rmz_road:"warn", rmz_note:"ORR near Kadubeesanahalli and Iblur junction — moderate congestion. Metro construction debris on service road; one lane reduced near RMZ North gate.",
+      kadubeesanahalli_metro:"ok", metro_note:"Purple Line Kadubeesanahalli station operational. Services running normally. Platform slightly crowded during 8:30–9:30 AM.",
+      orr_marathahalli:"warn", orr_note:"Marathahalli Bridge — heavy inbound traffic toward ITPB and Whitefield. Outbound toward Bellandur slow. Allow 20–30 min extra during 8–10 AM."
+    },
+    focus_guidance:[
+      "🚇 <strong>From MG Road / Indiranagar:</strong> Take Purple Line Metro from MG Road or Baiyappanahalli to Kadubeesanahalli. Walk 8 min or take auto ₹60 to RMZ Millenia North gate. Fastest option — avoids ORR completely.",
+      "🚇 <strong>From Whitefield side:</strong> Purple Line from Whitefield/Kadugodi toward Challaghatta direction — alight Kadubeesanahalli. Direct access to RMZ. 22 min from Whitefield Metro.",
+      "🚗 <strong>From Koramangala / HSR Layout:</strong> HAL Airport Road → Old Madras Road → Domlur Flyover → ORR. Avoid Silk Board entirely. Consider Sarjapur Road → Iblur signal → ORR as alternate.",
+      "🚗 <strong>From Electronic City (NICE Road):</strong> NICE Road → Begur junction → Sarjapur Road → Bellandur → Iblur → ORR → Kadubeesanahalli. Avoids Silk Board. Leave by 7:30 AM.",
+      "🏍 <strong>From BTM / Jayanagar:</strong> 27th Cross → Double Road → Old Airport Road → Domlur → ORR. Total 35–45 min. If raining, Bannerghatta Road → Dairy Circle → Richmond Road alternate."
+    ],
+    traffic_alerts:[
+      {icon:"🔴",sev:"r",text:"<strong>Silk Board Junction:</strong> Bengaluru's worst bottleneck. Currently 45–65 min delays. Avoid entirely — use NICE Road or Intermediate Ring Road instead.",route:"Silk Board"},
+      {icon:"🔴",sev:"r",text:"<strong>ORR Marathahalli Bridge:</strong> Heavy inbound tech corridor traffic. 30–40 min delays toward ITPB/Whitefield. Use Varthur Road → Thubarahalli as alternate.",route:"ORR Marathahalli"},
+      {icon:"🟡",sev:"a",text:"<strong>Domlur Flyover:</strong> Moderate congestion; signal work near Trinity Circle approach. Add 15 min for inbound Old Airport Road commuters.",route:"Domlur Flyover"},
+      {icon:"🟡",sev:"a",text:"<strong>Sarjapur Road (Wipro junction–Iblur):</strong> Tech park traffic buildup 8–10 AM. Bellandur lake overflows add risk if raining. Alternate: Varthur Road.",route:"Sarjapur Rd"},
+      {icon:"🟡",sev:"a",text:"<strong>Hosur Road (NICE junction–Forum Mall):</strong> Moderate to heavy near Electronic City flyover. Commuters to ORR advised to turn at Bommanahalli.",route:"Hosur Rd"},
+      {icon:"🟡",sev:"a",text:"<strong>Bellary Road (Hebbal–Kempegowda Airport):</strong> Airport-bound traffic merging with Yelahanka commuters. Allow 20 extra min for airport trips.",route:"Bellary Rd"},
+      {icon:"🟢",sev:"g",text:"<strong>HAL Airport Road (old):</strong> Flowing relatively freely inbound. Recommended for Indiranagar–Domlur–ORR corridor approach to RMZ.",route:"HAL Airport Rd"},
+      {icon:"🟢",sev:"g",text:"<strong>NICE Road (Tumkur–Hosur):</strong> Moving freely. Best ring-road option for cross-city commuters avoiding Silk Board and ORR snarls.",route:"NICE Road"}
+    ],
+    metro_rail_status:{
+      purple:{status:"ok",route:"Challaghatta–Whitefield",summary:"Purple Line (East-West) operational. Key station for RMZ: Kadubeesanahalli. Trains every 5–8 min during peak.",delay_min:0},
+      green:{status:"ok",route:"Nagasandra–Silk Institute",summary:"Green Line (North-South) operational. Interchange at MG Road/Trinity. No disruptions reported.",delay_min:0},
+      yellow:{status:"warn",route:"RV Road–Bommasandra",summary:"Yellow Line: Phase 2 partially operational. Limited stations open. Check Namma Metro app for current extent.",delay_min:5},
+      swr:{status:"ok",route:"KSR City–Whitefield MEMU",summary:"SWR MEMU trains operating. KSR to Whitefield in ~50 min. Less crowded than Metro for Baiyappanahalli–Whitefield corridor.",delay_min:0}
+    },
+    metro_alerts:[
+      {line:"Purple",icon:"✅",sev:"g",text:"<strong>Purple Line (Challaghatta–Whitefield):</strong> Normal service. Kadubeesanahalli station — key stop for RMZ Millenia. Platform slightly crowded 8:30–9:30 AM. Use rear coaches for less crowd."},
+      {line:"Purple",icon:"⚠️",sev:"a",text:"<strong>Kadubeesanahalli to RMZ:</strong> Auto queue outside station builds during rain. Pre-book Rapido/Namma Yatri instead. RMZ North gate 800m walk possible via pedestrian path."},
+      {line:"Green",icon:"✅",sev:"g",text:"<strong>Green Line:</strong> Normal operations Nagasandra–Silk Institute. Majestic interchange (Kempegowda) fully functional. Commuters from north/west Bengaluru change here for Purple Line."},
+      {line:"Yellow",icon:"⚠️",sev:"a",text:"<strong>Yellow Line (Phase 2):</strong> Partially commissioned. RV Road–Jayadeva operational; beyond Jayadeva check current commissioning status on Namma Metro app."},
+      {line:"SWR",icon:"✅",sev:"g",text:"<strong>SWR MEMU (KSR–Whitefield):</strong> Operational. Baiyappanahalli and Banaswadi stops serve eastern corridor. Good option for Shivajinagar/Cantonment area commuters heading east."},
+      {line:"Purple",icon:"⚠️",sev:"b",text:"<strong>Metro Phase 2/3 Construction:</strong> Night-time construction work near ITPB, Kadugodi, and Hebbal. No impact on day services but approach roads have reduced lanes near stations."}
+    ],
+    planned_blocks:[
+      {title:"No Confirmed Blocks This Weekend",when:"This weekend",corridor:"Namma Metro + SWR",detail:"No scheduled metro or SWR blocks announced. Verify via Namma Metro app or @cpronammametro Saturday morning. SWR MEMU schedule may vary on Sunday — check @SWRRLY."}
+    ],
+    waterlogging:[
+      {name:"Bellandur Lake overflow zone",type:"area",risk:"high",note:"Any rain >30mm triggers overflow onto ORR near Iblur and Sony World Signal. Roads impassable within 1 hour."},
+      {name:"Varthur Lake – Whitefield Road",type:"area",risk:"high",note:"Lake overflow historically floods Old Madras Road and Varthur Main Road. 2023 deluge closed routes for 3 days."},
+      {name:"Marathahalli ORR Service Road",type:"road",risk:"high",note:"Low-lying service roads on both sides of ORR flood during moderate rain. Bridge approach particularly vulnerable."},
+      {name:"Kadubeesanahalli Junction",type:"junction",risk:"med",note:"Drainage issues at ORR intersection; moderate flooding during evening thunderstorms. Metro station entrance unaffected."},
+      {name:"Silk Board Junction underpass",type:"underpass",risk:"high",note:"Underpass floods within 45 min of heavy rain. Closes frequently during monsoon causing massive ORR-Hosur Rd diversion."},
+      {name:"Domlur Flyover approach",type:"road",risk:"med",note:"Service roads below Domlur flyover pool water. Airport road inbound affected."},
+      {name:"Koramangala 5th Block",type:"area",risk:"high",note:"Low-lying residential zone; street flooding during even moderate showers. Avoid inner roads; use 80 Feet Road."},
+      {name:"HSR Layout Sector 1–2",type:"area",risk:"med",note:"Drainage capacity insufficient for >25mm rain. 27th Main and Haralukunte Road affected."},
+      {name:"Hebbal Flyover approach",type:"road",risk:"med",note:"Bellary Road beneath Hebbal flyover pools water. Airport-bound vehicles often diverted."},
+      {name:"BTM Layout (Madiwala check-post)",type:"junction",risk:"high",note:"Madiwala lake spillover risk; entire junction closes during heavy rain. Main link between Silk Board and Jayanagar."},
+      {name:"ITPL Main Road, Whitefield",type:"road",risk:"med",note:"Tech park access road floods at multiple points. IT employees advised to carry footwear change."},
+      {name:"Indiranagar 100 Feet Road",type:"road",risk:"low",note:"Minor pooling near 12th Main junction. Generally clears within 1 hour."},
+      {name:"Old Airport Road (Domlur–Kodihalli)",type:"road",risk:"med",note:"Pothole-related flooding during first rains; BMC repair patches deteriorate quickly."}
+    ],
+    road_works:[
+      {area:"ORR — Iblur to Kadubeesanahalli",project:"ORR Elevated Corridor Phase 2",detail:"BBMP/NHAI elevated road construction. Active piling work on both sides. Service road reduced to single lane near Wipro campus junction.",impact:"20–30 min delays; no U-turns at 4 km stretch",eta:"Expected: Dec 2026"},
+      {area:"Peripheral Ring Road (PRR) — Hebbal to Sarjapur",project:"NHAI PRR 65km outer ring",detail:"Land acquisition and foundation work ongoing. Active construction near Yelahanka, K R Puram, and Sarjapur Road junctions.",impact:"Multiple junction closures; diversions at Yelahanka and Carmelram",eta:"Project ongoing — 2027"},
+      {area:"Namma Metro Phase 2 — Mysuru Road to Kengeri",project:"Green Line Phase 2 extension",detail:"Viaduct casting and station finishing work. Vibration and dust near Kengeri, Challaghatta depots. Road-level diversions in place.",impact:"Station approach roads narrow; footpath blocked",eta:"Partial ops ongoing"},
+      {area:"Namma Metro Phase 3 — Hebbal–Nagavara",project:"Metro Phase 3 underground tunnel",detail:"TBM drilling ongoing at Hebbal, HBR Layout sections. Road caves and vibrations reported near Kalyan Nagar junction.",impact:"Avoid slow lane near Kalyan Nagar, HBR Layout 2nd Block",eta:"2028 target"},
+      {area:"Sarjapur Road — Wipro junction to Carmelram",project:"BBMP road widening + storm drain",detail:"6-lane widening from 4-lane; storm drain construction running parallel. Night shifts active.",impact:"One lane closed inbound; diversions at Doddakannelli",eta:"6 months"},
+      {area:"HAL Airport Road — Old Airport Rd junction",project:"Grade separator / flyover",detail:"BBMP flyover construction at HAL–Old Airport Road junction near Domlur. Crane movements restrict traffic flow.",impact:"No right turn from HAL Rd to Old Airport Rd 7 AM–8 PM",eta:"18 months"},
+      {area:"BBMP Pothole Repairs — ORR, Koramangala, BTM",project:"Pre-monsoon road patching",detail:"BBMP emergency pothole filling across 200+ sites. Hot-mix teams active on ORR, 80 Ft Road Koramangala, 27th Main HSR.",impact:"Rolling lane closures; 10–15 min delays at active sites",eta:"Ongoing monsoon season"}
+    ],
+    navigation_guidance:[
+      {icon:"🚇",title:"Metro is Fastest to RMZ",note:"Namma Metro Purple Line to Kadubeesanahalli is the single best option for avoiding ORR congestion. From MG Road: 18 min. From Whitefield: 22 min. Auto queue outside — use Namma Yatri/Rapido to book in advance."},
+      {icon:"⏰",title:"Golden Window: Before 8 AM",note:"Bengaluru roads are manageable before 8 AM. ORR peak starts at 8:30 AM and holds until 10:30 AM. Leave home by 7:30 AM for stress-free entry to ORR/RMZ corridor."},
+      {icon:"🚗",title:"NEVER Use Silk Board During Peak",note:"Silk Board adds 45–90 min to any journey during 8–10 AM or 6–9 PM. Alternate: NICE Road → Begur → Sarjapur → Iblur OR HAL Airport Road → Domlur → ORR."},
+      {icon:"🌧",title:"Rain Contingency for RMZ",note:"If Bellandur/Iblur floods: approach RMZ via Varthur Road → Thubarahalli → ORR northbound. Avoid service road. Consider staying late — post-9 PM roads clear 70% faster."},
+      {icon:"🚌",title:"BMTC + Metro Combo",note:"From south Bengaluru (Jayanagar/BTM): BMTC Vajra AC bus to MG Road, then Metro Purple Line to Kadubeesanahalli. Total: 55–70 min vs 90–120 min by car. More predictable."},
+      {icon:"🔄",title:"If ORR Jammed: Thubarahalli Loop",note:"From Whitefield side, if Marathahalli Bridge is at standstill, use Varthur Road → Thubarahalli signal → back to ORR at Kadubeesanahalli. Saves 20–25 min."}
+    ],
+    safety_tips:[
+      {icon:"🌊",title:"Bellandur Lake Flooding",note:"Bellandur lake overflows onto ORR with NO warning. If you see water crossing the road near Iblur, turn around immediately — cars have been swept away here."},
+      {icon:"⚡",title:"Thunderstorm Protocol",note:"Bengaluru thunderstorms are fast and intense. Do not shelter under isolated trees. If on two-wheeler, stop at nearest covered shelter. Avoid underpasses if water rising."},
+      {icon:"📱",title:"Apps to Open Before Leaving",note:"Google Maps real-time (ORR live traffic), Namma Metro app (service status), Namma Yatri/Rapido (pre-book auto), Kannada weather apps for hyper-local rain alerts."},
+      {icon:"📞",title:"Emergency Numbers — Bengaluru",note:"BTP Traffic: 080-22868444 | BBMP Control: 1533 | BSRDCL Helpline: 080-22203370 | Karnataka SNDMC: 1070 | Police: 100 | Ambulance: 108"},
+      {icon:"🛣",title:"NICE Road — Your Escape Route",note:"NICE Road is Bengaluru's most reliable bypass. ₹55–95 toll but saves 30–45 min vs inner roads during rain or peak. Keep FASTag active and NICE Road route in your phone."},
+      {icon:"🎒",title:"Bengaluru Rain Kit",note:"Compact umbrella (mandatory May–Oct), extra pair of socks, waterproof phone pouch, ₹300 cash for auto if apps surge-price, spare charger for long traffic waits."}
+    ],
+    social_updates:[
+      {handle:"@blrcitytraffic",color:"#ff6b1a",type:"Traffic Police",content:"TRAFFIC UPDATE: Silk Board Junction — heavy congestion both directions. ORR toward Marathahalli — slow. Commuters advised to use NICE Road or metro for Electronic City/Koramangala corridors. Allow 30–45 min extra.",time:"Today, 8:20 AM"},
+      {handle:"@BlrCityPolice",color:"#3d9eff",type:"City Police",content:"Advisory: Pre-monsoon showers expected evening hours. Citizens requested to avoid low-lying areas near Bellandur, Varthur, BTM, and Koramangala. Police deployed at major flood-prone junctions. Helpline: 100.",time:"Today, 7:00 AM"},
+      {handle:"@cpronammametro",color:"#7b2d9e",type:"Namma Metro",content:"🚇 Purple Line services running normally. Trains every 5 min during AM peak. Commuters travelling to RMZ Millenia — alight at Kadubeesanahalli. Yellow Line Phase 2 check Namma Metro app for live updates. Avoid Silk Board, take Metro!",time:"Today, 7:30 AM"},
+      {handle:"@SWRRLY",color:"#c0392b",type:"South Western Railway",content:"SWR MEMU 06535 KSR Bengaluru–Whitefield departs 07:40, arrives 08:30. All suburban trains running on schedule. Passengers for eastern corridor (Whitefield, Baiyappanahalli, Banaswadi) are advised to use this service. Helpline: 139.",time:"Today, 6:45 AM"},
+      {handle:"@BBMPCOMM",color:"#e67e22",type:"BBMP",content:"Pre-monsoon drain desilting 89% complete across BBMP zones. Emergency pothole patching on ORR, Sarjapur Road, and Koramangala 80 Ft Road ongoing. Report waterlogging or open manholes: 1533. Citizens please do not dump waste in storm drains.",time:"Yesterday, 5 PM"},
+      {handle:"@GBA_office",color:"#2e8b57",type:"Govt of Karnataka",content:"Greater Bengaluru Authority coordination with BBMP and BWSSB on pre-monsoon preparedness. Bellandur and Varthur lake recharge zones under monitoring. No overflow conditions at present. Citizens advised to report encroachments on lake bed to KSPCB.",time:"Yesterday, 3 PM"},
+      {handle:"@KarnatakaSNDMC",color:"#3d9eff",type:"Disaster Mgmt",content:"Karnataka SNDMC: IMD Yellow Alert for Bengaluru Urban today. Isolated thunderstorms possible in evening. SDRF teams on standby. Low-lying residents — keep emergency kit ready. Helpline: 1070. Stay updated via official channels.",time:"Today, 6:00 AM"},
+      {handle:"@NHAI_Official",color:"#8b0000",type:"NHAI",content:"NHAI update: Peripheral Ring Road (PRR) Phase 1 construction continues at Hebbal–Thanisandra stretch. Lane reduction at Kempapura junction. NH-44 (Old Madras Road) maintenance patch work near Hoskote. Toll-free helpline: 1033.",time:"Yesterday, 4 PM"}
+    ],
+    weekly_outlook:[
+      {day:"Thu 29 May",today:true, wx:"29°C, Partly Cloudy, 40% rain",traffic:"ORR heavy, Silk Board jammed",metro:"Purple Line normal",risk:"med",advisory:"Leave by 7:30 AM for RMZ. Metro preferred. Evening storm risk — plan to leave before 5:30 PM."},
+      {day:"Fri 30 May",today:false,wx:"28°C, Thundery shower possible, 45%",traffic:"Pre-weekend slightly lighter",metro:"Normal expected",risk:"med",advisory:"Higher rain probability. Metro essential — avoid ORR after 3 PM."},
+      {day:"Sat 31 May",today:false,wx:"27°C, Showers likely, 55%",traffic:"Weekend lighter but rain risk",metro:"Possible maintenance window",risk:"med",advisory:"Check @cpronammametro Saturday AM. Bellandur flooding risk if >40mm rain."},
+      {day:"Sun 1 Jun", today:false,wx:"26°C, Moderate rain, 60%",traffic:"Low volume but high flood risk",metro:"Check for block notices",risk:"high",advisory:"June 1 = statistical SW Monsoon onset for Karnataka. Stay home if possible; monitor @KarnatakaSNDMC."},
+      {day:"Mon 2 Jun", today:false,wx:"27°C, Monsoon onset, 65%",traffic:"Full peak + monsoon conditions",metro:"Heightened ridership expected",risk:"high",advisory:"First monsoon week — extreme caution. Leave 45 min earlier. Metro is ONLY reliable option if ORR floods."}
+    ],
+    source_note:"DEMO DATA � NOT LIVE � DO NOT USE FOR TRAVEL DECISIONS. Live feeds are unavailable; verify IMD, BBMP, BTP, Namma Metro, SWR, Karnataka SNDMC and NHAI sources before travel."
+  };
+}
+
+// ═══════════════════════════════════
+// RENDER
+// ═══════════════════════════════════
+function escapeDemoText(value){
+  return window.SafeRender.escapeText(value);
+}
+function sanitizeDemoData(value){
+  if(typeof value==='string')return escapeDemoText(value);
+  if(Array.isArray(value))return value.map(sanitizeDemoData);
+  if(value&&typeof value==='object'){
+    return Object.keys(value).reduce((copy,key)=>{
+      copy[key]=sanitizeDemoData(value[key]);
+      return copy;
+    },{});
+  }
+  return value;
+}
+function normalizedSeverityClass(alert){
+  const score=Number(alert&&alert.severityScore);
+  if(score>=3||alert&&alert.severity==='red')return 'r';
+  if(score<=1||alert&&alert.severity==='green')return 'g';
+  return 'a';
+}
+function normalizedStatus(status,summary){
+  const raw=String(status||'').toLowerCase();
+  const alert=window.NormalizedAlerts?window.NormalizedAlerts.normalizeAlert({eventType:raw==='halt'?'closure':raw==='warn'?'delay':'update',severity:raw==='halt'?'red':raw==='warn'?'amber':'green',message:summary||raw,verifiedAt:new Date().toISOString()}):null;
+  const score=Number(alert&&alert.severityScore);
+  return {score:score,label:alert&&alert.severityLabel||'Low',severity:alert&&alert.severity||'green'};
+}
+function normalizedStatusClass(status,prefix,summary){
+  const sev=normalizedStatus(status,summary).severity;
+  const suffix=sev==='red'?'halt':sev==='amber'?'warn':'ok';
+  return prefix+'-'+suffix;
+}
+function normalizedStatusLabel(status,summary){
+  const model=normalizedStatus(status,summary);
+  if(model.score>=3)return model.severityLabel+' disruption';
+  if(model.score===2)return model.severityLabel+' delays';
+  return model.severityLabel+' / normal';
+}
+function legacyAlertView(alert){
+  return Object.assign({},alert,{
+    severityScore: alert.severityScore,
+    severityLabel: alert.severityLabel,
+    severityReason: alert.severityReason,
+    recommendedAction: alert.recommendedAction,
+    sourceConfidence: alert.sourceConfidence,
+    computedAt: alert.computedAt,
+    expiresAt: alert.expiresAt,
+    icon: alert.eventType || 'alert',
+    text: alert.message || 'Alert unavailable.',
+    route: alert.locationName || '',
+    line: alert.locationName || '',
+    title: alert.message || 'Safety advisory',
+    note: alert.message || '',
+    content: alert.message || '',
+    handle: alert.sourceName || alert.eventType || 'Verified source',
+    priority: Number(alert.severityScore) >= 3 ? 'critical' : 'high'
+  });
+}
+function normalizeLegacyDashboardAlerts(d,city){
+  if(!window.NormalizedAlerts||!d)return d;
+  const normalized=window.NormalizedAlerts.sectionsFromDashboardData(d,city);
+  const sections=normalized.sections||{criticalAlerts:[],commuteWarnings:[],sourceUpdates:[]};
+  d.dedupedAlerts=normalized.dedupedAlerts||[];
+  d.alertSections=sections;
+  d.ticker_alerts=[];
+  d.weather_alerts=[];
+  d.traffic_alerts=[];
+  d.train_alerts=[];
+  d.metro_alerts=[];
+  d.social_updates=[];
+  d.safety_tips=[];
+  if(d.navi_mumbai&&Array.isArray(d.navi_mumbai.alerts))d.navi_mumbai.alerts=[];
+  return d;
+}
+function render(d){
+  d=normalizeLegacyDashboardAlerts(d,'Bengaluru');
+  d=sanitizeDemoData(d);
+  const pg=document.getElementById('page');
+  pg.innerHTML='';
+  if(window.SourceHealth&&window.SourceHealth.isDemoEnabled()){
+    pg.insertAdjacentHTML('beforeend','<div class="escd-data-warning" role="alert">DEMO DATA � NOT LIVE � DO NOT USE FOR TRAVEL DECISIONS.<small>Static demo values are visible only because local demo mode is explicitly enabled.</small></div>');
+  }
+  const domains=window.DashboardDomains?window.DashboardDomains.fromBengaluru(d):null;
+  if(window.DashboardDomains){
+    pg.appendChild(window.DashboardDomains.renderDomainStatusElement(domains));
+  if(window.NormalizedAlerts&&d.alertSections){pg.appendChild(window.NormalizedAlerts.renderAlertSectionsElement(d.alertSections));}
+  }
+
+  // Ticker
+  if(d.ticker_alerts&&d.ticker_alerts.length){
+    document.getElementById('ticker-bar').style.display='block';
+    const ti=document.getElementById('ticker-inner');
+    const dbl=[...d.ticker_alerts,...d.ticker_alerts];
+    ti.innerHTML=dbl.map(t=>`<span class="tk-item">🛑 <strong>${t}</strong></span>`).join('');
+  }
+
+  const ts=new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',hour12:true});
+  const w=d.weather||{};
+  const fi=heatIdx(w.temp_c||29,w.humidity||68);
+  const fbPct=Math.min(100,Math.max(0,((fi-20)/21)*100));
+  const lvl=d.imd_level||'green';
+  const lvlColor=lvl==='red'?'var(--sig-r)':lvl==='orange'?'#ff6b1a':lvl==='yellow'?'#ffe082':'var(--sig-g)';
+  const lvlCls=lvl==='red'?'imd-r':lvl==='orange'?'imd-a':lvl==='yellow'?'imd-y':'imd-g';
+
+  const fs=d.focus_status||{};
+
+  // ── FOCUS ──
+  pg.insertAdjacentHTML('beforeend',`
+    <div id="s-focus"></div>
+    <div class="sec-hdr">
+      <span class="sec-tag st-focus">[📍 RMZ FOCUS]</span>
+      <span class="sec-title">RMZ Millenia · Embassy Tech Village · Live Status</span>
+      <div class="sec-rule"></div>
+      <span class="sec-ts">${ts}</span>
+    </div>
+    <div class="focus-hero">
+      <div class="fh-block">
+        <div class="fh-label">ORR / RMZ Road Access</div>
+        <div class="fh-status ${normalizedStatusClass(fs.rmz_road,'fs',fs.rmz_note)}">${normalizedStatusLabel(fs.rmz_road,fs.rmz_note)}</div>
+        <div class="fh-note">${fs.rmz_note||'—'}</div>
+      </div>
+      <div class="fh-block">
+        <div class="fh-label">Kadubeesanahalli Metro (Purple)</div>
+        <div class="fh-status ${normalizedStatusClass(fs.kadubeesanahalli_metro,'fs',fs.metro_note)}">${normalizedStatusLabel(fs.kadubeesanahalli_metro,fs.metro_note)}</div>
+        <div class="fh-note">${fs.metro_note||'—'}</div>
+      </div>
+      <div class="fh-block">
+        <div class="fh-label">ORR Marathahalli Bridge</div>
+        <div class="fh-status ${normalizedStatusClass(fs.orr_marathahalli,'fs',fs.orr_note)}">${normalizedStatusLabel(fs.orr_marathahalli,fs.orr_note)}</div>
+        <div class="fh-note">${fs.orr_note||'—'}</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-hdr"><div class="ch-stripe" style="background:var(--accent)"></div><div class="ch-title">How to Reach RMZ Millenia Today</div></div>
+      <div class="card-body">
+        <ul class="fg-list">${(d.focus_guidance||[]).map(g=>`<li class="fg-item"><span>→</span><span>${g}</span></li>`).join('')}</ul>
+      </div>
+    </div>
+  `);
+
+  // ── WEATHER ──
+  if(domains&&domains.weather.status==='unavailable'){
+    pg.appendChild(window.DashboardDomains.sectionErrorElement('Weather',domains.weather.errorMessage));
+  }
+  pg.insertAdjacentHTML('beforeend',`
+    <div id="s-wx"></div>
+    <div class="sec-hdr">
+      <span class="sec-tag st-wx">[🌡 WEATHER]</span>
+      <span class="sec-title">IMD Karnataka · Today's Conditions</span>
+      <div class="sec-rule"></div>
+      <span class="${lvlCls} imd-badge">${lvl.toUpperCase()} ALERT</span>
+    </div>
+    <div class="twin">
+      <div class="card">
+        <div class="card-hdr"><div class="ch-stripe" style="background:var(--accent3)"></div><div class="ch-title">Current Conditions</div></div>
+        <div class="card-body">
+          <div class="wx-stats">
+            <div class="wxs"><div class="wxs-lbl">Temp</div><div class="wxs-val">${w.temp_c||'—'}<span class="wxs-u">°C</span></div></div>
+            <div class="wxs"><div class="wxs-lbl">Feels Like</div><div class="wxs-val">${fi}<span class="wxs-u">°C</span></div></div>
+            <div class="wxs"><div class="wxs-lbl">Humidity</div><div class="wxs-val">${w.humidity||'—'}<span class="wxs-u">%</span></div></div>
+            <div class="wxs"><div class="wxs-lbl">Rain Chance</div><div class="wxs-val">${w.rain_pct||0}<span class="wxs-u">%</span></div></div>
+          </div>
+          <div style="font-family:var(--font-mono);font-size:0.52rem;color:var(--text-dim);margin-bottom:4px">HEAT/COMFORT INDEX</div>
+          <div class="fi-bar"><div class="fi-marker" style="left:${fbPct}%"></div></div>
+          <div class="fi-labels"><span>20°C<br>Cool</span><span>26°C<br>Warm</span><span>30°C<br>Hot</span><span>35°C<br>V.Hot</span><span>41°C+<br>Danger</span></div>
+          <div style="margin-top:12px;font-family:var(--font-mono);font-size:0.57rem;color:var(--text-dim)">Wind: ${w.wind||'—'} · Visibility: ${w.visibility||'—'} · ${w.condition||'—'}</div>
+          <div style="margin-top:10px;padding:9px 11px;background:rgba(${lvl==='red'?'255,45,85':lvl==='orange'?'255,107,26':lvl==='yellow'?'255,224,130':'0,229,160'},0.07);border-left:2px solid ${lvlColor};font-size:0.77rem;color:var(--text);line-height:1.5">${d.imd_message||'IMD status unavailable'}</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-hdr"><div class="ch-stripe" style="background:var(--accent3)"></div><div class="ch-title">Weather Alerts</div></div>
+        <div class="card-body">
+          <ul class="a-list">${(d.weather_alerts||[]).map(a=>`<li class="a-item s${normalizedSeverityClass(a)}"><span class="ai">${a.icon}</span><span class="at">${a.text}</span></li>`).join('')}</ul>
+        </div>
+      </div>
+    </div>
+  `);
+
+  // ── TRAFFIC ──
+  if(domains&&domains.traffic.status==='unavailable'){
+    pg.appendChild(window.DashboardDomains.sectionErrorElement('Traffic',domains.traffic.errorMessage));
+  }
+  pg.insertAdjacentHTML('beforeend',`
+    <div id="s-tr"></div>
+    <div class="sec-hdr">
+      <span class="sec-tag st-tr">[🚗 TRAFFIC]</span>
+      <span class="sec-title">BTP Live · ORR & Key Corridors to RMZ</span>
+      <div class="sec-rule"></div>
+    </div>
+    <div class="card">
+      <div class="card-hdr"><div class="ch-stripe" style="background:var(--accent2)"></div><div class="ch-title">Road Conditions · ${ts}</div></div>
+      <div class="card-body">
+        <ul class="a-list">${(d.traffic_alerts||[]).map(a=>`<li class="a-item s${normalizedSeverityClass(a)}"><span class="ai">${a.icon}</span><span class="at">${a.text}</span></li>`).join('')}</ul>
+      </div>
+    </div>
+  `);
+
+  // ── METRO / RAIL ──
+  if(domains&&domains.transport.status==='unavailable'){
+    pg.appendChild(window.DashboardDomains.sectionErrorElement('Transport',domains.transport.errorMessage));
+  }
+  const ms=d.metro_rail_status||{};
+  const lineNames={purple:'Purple Line',green:'Green Line',yellow:'Yellow Line',swr:'SWR MEMU'};
+  const lineColors={purple:'#7b2d9e',green:'#2e8b57',yellow:'#f9a825',swr:'#c0392b'};
+
+  pg.insertAdjacentHTML('beforeend',`
+    <div id="s-metro"></div>
+    <div class="sec-hdr">
+      <span class="sec-tag st-metro">[🚇 METRO & RAIL]</span>
+      <span class="sec-title">Namma Metro · SWR MEMU · All Lines</span>
+      <div class="sec-rule"></div>
+    </div>
+    <div class="metro-strip">
+      ${['purple','green','yellow','swr'].map(l=>{
+        const inf=ms[l]||{status:'ok',summary:'Status unavailable',delay_min:0};
+        return `<div class="ms-card">
+          <div class="ms-tag" style="background:${lineColors[l]}">${lineNames[l]}</div>
+          <div class="${sigCls(inf.status,inf.summary)} ms-sig">
+            <div class="sig-dot"></div>${sigLbl(inf.status,inf.summary)}
+          </div>
+          ${inf.delay_min>0?`<div style="font-family:var(--font-mono);font-size:0.58rem;color:var(--sig-a)">+${inf.delay_min} min</div>`:''}
+          <div class="ms-note">${inf.route||''}</div>
+        </div>`;
+      }).join('')}
+    </div>
+    <div class="twin">
+      <div class="card">
+        <div class="card-hdr"><div class="ch-stripe" style="background:#b388ff"></div><div class="ch-title">Metro & Rail Alerts</div></div>
+        <div class="card-body">
+          <ul class="a-list">${(d.metro_alerts||[]).map(a=>`<li class="a-item s${normalizedSeverityClass(a)}"><span class="ai">${a.icon}</span><span class="at"><em>[${a.line}]</em> ${a.text}</span></li>`).join('')}</ul>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-hdr"><div class="ch-stripe" style="background:#b388ff"></div><div class="ch-title">Planned Blocks / Maintenance</div></div>
+        <div class="card-body">
+          ${(d.planned_blocks&&d.planned_blocks.length?d.planned_blocks:[{title:'No Confirmed Blocks',when:'This weekend',corridor:'All lines',detail:'Verify Saturday morning via Namma Metro app.'}]).map(mb=>`
+          <div class="mb-card">
+            <div class="mb-title">${mb.title.toLowerCase().includes('no')?'✅':'🛑'} ${mb.title}</div>
+            <div class="mb-detail"><strong style="color:var(--text-hi)">${mb.when} · ${mb.corridor}</strong><br>${mb.detail}</div>
+          </div>`).join('')}
+        </div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:10px">
+      <div class="card-hdr"><div class="ch-stripe" style="background:var(--sig-a)"></div><div class="ch-title">Peak Hour Crowd Intensity</div></div>
+      <div class="card-body">
+        <div class="peak-row" id="peak-row"></div>
+        <div style="display:flex;gap:14px;margin-top:8px;flex-wrap:wrap">
+          ${[['ph-peak','var(--sig-r)','Extreme'],['ph-high','var(--sig-a)','High'],['ph-mod','var(--accent)','Moderate'],['ph-low','var(--border2)','Low']].map(([c,col,l])=>`<div style="display:flex;align-items:center;gap:5px;font-family:var(--font-mono);font-size:0.5rem;color:var(--text-dim)"><div style="width:10px;height:10px;background:${col};border-radius:1px"></div>${l}</div>`).join('')}
+        </div>
+      </div>
+    </div>
+  `);
+
+  const nhow=new Date().getHours();
+  const pr=document.getElementById('peak-row');
+  PEAK.forEach(p=>{
+    const isN=parseInt(p.h)===nhow;
+    pr.innerHTML+=`<div class="ph-slot ${p.c}${isN?' ph-now':''}">
+      <div class="ph-h">${p.h}:00</div>
+      <div class="ph-bar"><div class="ph-fill" style="height:${p.p}%"></div></div>
+      <div class="ph-lbl">${isN?'NOW':''}</div>
+    </div>`;
+  });
+
+  // ── WATERLOGGING ──
+  if(domains&&domains.waterlogging.status==='unavailable'){
+    pg.appendChild(window.DashboardDomains.sectionErrorElement('Waterlogging',domains.waterlogging.errorMessage));
+  }
+  pg.insertAdjacentHTML('beforeend',`
+    <div id="s-flood"></div>
+    <div class="sec-hdr">
+      <span class="sec-tag st-flood">[🌊 WATERLOGGING]</span>
+      <span class="sec-title">Flood-Prone Zones · ORR / Bellandur / Bengaluru</span>
+      <div class="sec-rule"></div>
+    </div>
+    <div class="card">
+      <div class="card-body">
+        <div class="hs-grid">
+          ${(d.waterlogging||[]).map(h=>`
+            <div class="hs-card hs-${h.risk==='high'?'r':h.risk==='med'?'a':'g'}">
+              <div class="hs-name">${h.name}</div>
+              <div class="hs-tags">
+                <span class="hs-tag" style="color:var(--text-dim);border-color:var(--border)">${h.type}</span>
+                <span class="hs-tag" style="color:${h.risk==='high'?'var(--sig-r)':h.risk==='med'?'var(--sig-a)':'var(--sig-g)'};border-color:${h.risk==='high'?'var(--sig-r)':h.risk==='med'?'var(--sig-a)':'var(--sig-g)'}">${h.risk} risk</span>
+              </div>
+              <div class="hs-note">${h.note}</div>
+            </div>`).join('')}
+        </div>
+      </div>
+    </div>
+  `);
+
+  // ── ROAD WORKS ──
+  pg.insertAdjacentHTML('beforeend',`
+    <div id="s-road"></div>
+    <div class="sec-hdr">
+      <span class="sec-tag st-road">[🚧 ROAD WORKS]</span>
+      <span class="sec-title">BBMP · NHAI · Metro Construction · Active Sites</span>
+      <div class="sec-rule"></div>
+    </div>
+    <div class="card">
+      <div class="card-body">
+        <ul class="rw-list">
+          ${(d.road_works||[]).map(r=>`<li class="rw-item">
+            <span class="rw-icon">🚧</span>
+            <span class="rw-txt"><strong>${r.area}</strong> — <em style="color:var(--text-dim);font-style:italic">${r.project}</em><br>${r.detail}<br><span style="color:var(--sig-a);font-size:0.72rem">${r.impact}</span></span>
+            <span class="rw-eta">${r.eta}</span>
+          </li>`).join('')}
+        </ul>
+      </div>
+    </div>
+  `);
+
+  // ── NAVIGATION GUIDANCE ──
+  pg.insertAdjacentHTML('beforeend',`
+    <div class="sec-hdr">
+      <span class="sec-tag st-safe">[✅ GUIDANCE]</span>
+      <span class="sec-title">Navigation Tips · RMZ Millenia Access Today</span>
+      <div class="sec-rule"></div>
+    </div>
+    <div class="card">
+      <div class="card-body">
+        <div class="safe-grid">
+          ${(d.navigation_guidance||[]).map(g=>`<div class="safe-card"><div class="safe-icon">${g.icon}</div><div><div class="safe-title">${g.title}</div><div class="safe-note">${g.note}</div></div></div>`).join('')}
+        </div>
+      </div>
+    </div>
+  `);
+
+  // ── SOCIAL FEEDS ──
+  pg.insertAdjacentHTML('beforeend',`
+    <div id="s-social"></div>
+    <div class="sec-hdr">
+      <span class="sec-tag st-social">[📡 LIVE FEEDS]</span>
+      <span class="sec-title">Official Handles · BTP · BBMP · Metro · SWR · Police · SNDMC</span>
+      <div class="sec-rule"></div>
+    </div>
+    <div class="card">
+      <div class="card-body">
+        <div class="soc-grid">
+          ${(d.social_updates||[]).map(s=>`
+            <div class="soc-card" style="border-left-color:${s.color}">
+              <div class="soc-top"><div class="soc-handle" style="color:${s.color}">${s.handle}</div><div class="soc-type">${s.type}</div></div>
+              <div class="soc-content">${s.content}</div>
+              <div class="soc-time">${s.time}</div>
+            </div>`).join('')}
+        </div>
+        <div style="margin-top:12px;padding:10px 12px;background:var(--bg3);border:1px solid var(--border);font-family:var(--font-mono);font-size:0.57rem;color:var(--text-dim);display:flex;flex-wrap:wrap;gap:12px;align-items:center">
+          <span>Official handles:</span>
+          ${[['@blrcitytraffic','#ff6b1a'],['@BlrCityPolice','#3d9eff'],['@cpronammametro','#b388ff'],['@SWRRLY','#c0392b'],['@BBMPCOMM','#e67e22'],['@GBA_office','#2e8b57'],['@KarnatakaSNDMC','#3d9eff'],['@NHAI_Official','#8b0000']].map(([h,c])=>`<a href="https://x.com/${h.slice(1)}" target="_blank" style="color:${c};text-decoration:none;font-weight:700">${h}</a>`).join('')}
+        </div>
+      </div>
+    </div>
+  `);
+
+  // ── SAFETY ──
+  if(domains&&domains.emergency.status==='unavailable'){
+    pg.appendChild(window.DashboardDomains.sectionErrorElement('Emergency alerts',domains.emergency.errorMessage));
+  }
+  pg.insertAdjacentHTML('beforeend',`
+    <div class="sec-hdr">
+      <span class="sec-tag st-safe">[🛡 SAFETY]</span>
+      <span class="sec-title">Employee Safety · Monsoon & Bengaluru-Specific</span>
+      <div class="sec-rule"></div>
+    </div>
+    <div class="card">
+      <div class="card-body">
+        <div class="safe-grid">
+          ${(d.safety_tips||[]).map(t=>`<div class="safe-card"><div class="safe-icon">${t.icon}</div><div><div class="safe-title">${t.title}</div><div class="safe-note">${t.note}</div></div></div>`).join('')}
+        </div>
+      </div>
+    </div>
+  `);
+
+  // ── JOURNEY CHECKER ──
+  pg.insertAdjacentHTML('beforeend',`
+    <div class="sec-hdr">
+      <span class="sec-tag st-focus">[🗺 JOURNEY]</span>
+      <span class="sec-title">Plan Your Route to RMZ Millenia / ORR Bengaluru</span>
+      <div class="sec-rule"></div>
+    </div>
+    <div class="card">
+      <div class="card-body">
+        <div class="jf">
+          <input id="jf-from" class="jf-in" placeholder="Your location / boarding station" />
+          <input id="jf-to"   class="jf-in" placeholder="Destination" value="RMZ Millenia, Bengaluru" />
+          <select id="jf-mode" class="jf-sel">
+            <option value="">Any mode</option>
+            <option value="Namma Metro Purple Line">Metro Purple Line</option>
+            <option value="SWR MEMU train">SWR MEMU Train</option>
+            <option value="Road">By Road</option>
+            <option value="Metro and road">Metro + Road</option>
+          </select>
+          <button class="jf-btn" id="jf-btn" data-action="check-journey">Check Route</button>
+        </div>
+        <div id="jf-result" class="jf-result"></div>
+      </div>
+    </div>
+  `);
+
+  // ── WEEKLY ──
+  pg.insertAdjacentHTML('beforeend',`
+    <div id="s-week"></div>
+    <div class="sec-hdr">
+      <span class="sec-tag st-week">[📅 WEEKLY]</span>
+      <span class="sec-title">5-Day Weather · Traffic · Metro Advisory · Bengaluru</span>
+      <div class="sec-rule"></div>
+    </div>
+    <div class="card">
+      <div class="card-body" style="padding:0">
+        <table class="wk-tbl">
+          <thead><tr><th>Day</th><th>Weather</th><th>Traffic</th><th>Metro/Rail</th><th>Risk</th><th>Advisory for RMZ</th></tr></thead>
+          <tbody>
+            ${(d.weekly_outlook||[]).map(r=>`
+              <tr${r.today?' class="today"':''}>
+                <td><strong style="color:var(--text-hi)">${r.day}</strong>${r.today?` <span style="font-family:var(--font-mono);font-size:0.5rem;color:var(--accent);margin-left:5px">TODAY</span>`:''}</td>
+                <td>${r.wx}</td><td>${r.traffic}</td><td>${r.metro}</td>
+                <td>${riskPip(r.risk)}</td><td>${r.advisory}</td>
+              </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `);
+
+  // ── FOOTER ──
+  pg.insertAdjacentHTML('beforeend',`
+    <div class="pg-footer">
+      <a class="pf-src" href="https://mausam.imd.gov.in/bengaluru/" target="_blank"><span class="pf-dot"></span>IMD Karnataka</a>
+      <a class="pf-src" href="https://bbmp.gov.in" target="_blank"><span class="pf-dot"></span>BBMP</a>
+      <a class="pf-src" href="https://x.com/blrcitytraffic" target="_blank"><span class="pf-dot"></span>@blrcitytraffic</a>
+      <a class="pf-src" href="https://x.com/cpronammametro" target="_blank"><span class="pf-dot"></span>@cpronammametro</a>
+      <a class="pf-src" href="https://x.com/SWRRLY" target="_blank"><span class="pf-dot"></span>@SWRRLY</a>
+      <a class="pf-src" href="https://x.com/BBMPCOMM" target="_blank"><span class="pf-dot"></span>@BBMPCOMM</a>
+      <a class="pf-src" href="https://x.com/KarnatakaSNDMC" target="_blank"><span class="pf-dot"></span>@KarnatakaSNDMC</a>
+      <a class="pf-src" href="https://x.com/NHAI_Official" target="_blank"><span class="pf-dot"></span>@NHAI_Official</a>
+      <a class="pf-src" href="https://maps.google.com" target="_blank"><span class="pf-dot"></span>Google Maps</a>
+      <div class="pf-note">${d.source_note||'Verify via Namma Metro app, @blrcitytraffic, SWR helpline 139'} · ${ts}</div>
+    </div>
+  `);
+}
+
+// ═══════════════════════════════════
+// JOURNEY CHECKER
+// ═══════════════════════════════════
+async function checkJourney(){
+  if(window.SourceHealth){
+    const res=document.getElementById('jf-result');
+    if(res){
+      res.className='jf-result show';
+      const p=document.createElement('p');
+      const s=document.createElement('strong');
+      window.SafeRender.renderText(s,'Live route advisory unavailable');
+      p.appendChild(s);
+      p.appendChild(document.createTextNode(' '+window.SafeRender.safeText('Demo or expired data cannot be used for commute decisions. Verify official weather, traffic, metro, rail and emergency sources before travel.')));
+      res.replaceChildren(p);
+    }
+    console.warn('Bengaluru route advisory blocked: reliable live data is unavailable.');
+    return;
+  }
+  const from=(document.getElementById('jf-from').value||'').trim();
+  const to=(document.getElementById('jf-to').value||'RMZ Millenia').trim();
+  const mode=document.getElementById('jf-mode').value;
+  if(!from){document.getElementById('jf-from').focus();return;}
+  const btn=document.getElementById('jf-btn');
+  const res=document.getElementById('jf-result');
+  const data=buildBengaluruRuleBasedAdvisory();
+  const high=(data.weekly_outlook||[]).some(d=>d.risk==='high')||String(data.imd_level||'').toLowerCase().match(/orange|red/);
+  const recommended=mode||((normalizedStatus(data.metro_rail_status?.purple?.status,data.metro_rail_status?.purple?.summary).severity==='green')?'Namma Metro / feeder':'Road with caution');
+  const avoid=(data.waterlogging||[]).filter(x=>x.risk==='high').slice(0,3).map(x=>x.name).join(', ')||'ORR low-lying stretches during heavy rain';
+  const routeAdvice=window.CommuteAdvisoryEngine.generateRouteAdvisory({
+    city:'Bengaluru',
+    riskLevel:high?'amber':'green',
+    weatherStatus:data.weather?.condition,
+    rainIntensity:(data.weather?.rain_pct||0)+'% rain probability',
+    trafficStatus:'ORR / Silk Board commute conditions',
+    transportStatus:recommended,
+    sourceFreshness:'demo',
+    emergencyFlag:false,
+    from:from,
+    to:to,
+    mode:recommended,
+    avoid:avoid
+  });
+  btn.disabled=true; btn.textContent='Checking...';
+  res.className='jf-result show';
+  res.replaceChildren(...routeAdvice.map(([lab,cont])=>{
+    const p=document.createElement('p');
+    const s=document.createElement('strong');
+    window.SafeRender.renderText(s,lab);
+    p.appendChild(s);
+    p.appendChild(document.createTextNode(' '+window.SafeRender.safeText(cont)));
+    return p;
+  }));
+  btn.disabled=false; btn.textContent='Check Route';
+}
+
+// REFRESH
+// ═══════════════════════════════════
+async function doRefresh(){
+  const btn=document.getElementById('rf-btn')||document.querySelector('[data-check-updates]');
+  const lr=document.getElementById('last-ref');
+  if(btn){btn.disabled=true;btn.classList.add('loading');}
+  if(lr){lr.textContent='Checking backend CAP sources...';lr.className='last-ref';}
+  try{
+    const cached=await fetchAll();
+    renderUnavailableState('Bengaluru');
+    if(window.DashboardRenderer){await window.DashboardRenderer.initializePage({stamp:new Date().toISOString()});}
+    if(lr){lr.textContent=cached?'Cached backend advisory loaded':'Cached advisory unavailable � verify official sources';lr.className=cached?'last-ref fresh':'last-ref';}
+  }finally{if(btn){btn.disabled=false;btn.classList.remove('loading');}}
+}
+// ═══════════════════════════════════
+// INIT
+// ═══════════════════════════════════
+async function init(){
+  try{
+    const cached=await fetchAll();
+    renderUnavailableState('Bengaluru');
+    if(window.DashboardRenderer){await window.DashboardRenderer.initializePage({stamp:new Date().toISOString()});}
+    setSplash(cached?'Cached backend advisory loaded.':'Cached advisory unavailable � verify official sources before travel.');
+  }catch(e){console.warn('Bengaluru cached advisory failed',e);setSplash('Cached advisory unavailable � verify official sources before travel.');}
+  setTimeout(()=>{
+    const splash=document.getElementById('splash');
+    if(splash){splash.classList.add('out');setTimeout(()=>{ const s=document.getElementById('splash'); if(s)s.remove(); },700);}
+  },500);
+}
+document.addEventListener('DOMContentLoaded',init);
+</script>
+<script src="../assets/js/app-events.js"></script>
+<script src="../utils/renderRiskBadge.js"></script>
+<script src="../utils/renderRiskBadges.js"></script>
+<script src="../utils/loadCityRisk.js"></script>
+<script src="../assets/js/shared.js"></script>
+</body>
+</html>
+
+
+
+

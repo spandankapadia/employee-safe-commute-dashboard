@@ -1,0 +1,8 @@
+{
+  "scripts": {
+    "test": "node tests/severity-model.test.js && node tests/journey-planning.test.js && node tests/request-manager.test.js && node tests/cap-alert-pipeline.test.js && node tests/cap-source-layer.test.js && node tests/cap-fetch-endpoint.test.js && node tests/cap-cache-api.test.js && node tests/cap-city-risk.test.js && node tests/risk-badge-renderer.test.js && node tests/render-risk-badges.test.js && node tests/load-city-risk.test.js && node tests/cap-scoring.test.js && node tests/cap-firestore-design.test.js && node tests/firestore-safety.test.js && node tests/source-health-client.test.js && node tests/portal-cap-refresh.test.js"
+  },
+  "dependencies": {
+    "fast-xml-parser": "^5.9.3"
+  }
+}

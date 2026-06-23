@@ -1,0 +1,1009 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mumbai Daily Navigator Â· City Intelligence</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Mono:wght@400;700&family=Noto+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0B0B14;--panel:#121220;--card:#191926;--border:#28283C;--border-lt:#383854;
+  --text:#E0E0F0;--muted:#6868A0;--white:#FFF;
+  --red:#E8001D;--amber:#FF8C00;--yellow:#FFD000;--green:#00B050;
+  --blue:#0070C0;--purple:#8030C8;--teal:#00B4CC;--sea:#00CED1;--pink:#FF4090;
+  --cr:#C8111A;--wr:#0D4F8C;--hr:#1A7A2E;--tr:#D4860A;--mt:#7030A0;--mono:#D4000A;--nm:#0074A8;
+  --ff-h:'Bebas Neue',sans-serif;--ff-m:'Space Mono',monospace;--ff-b:'Noto Sans',sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--ff-b);font-size:14px;line-height:1.5;min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:900;
+  background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.025) 2px,rgba(0,0,0,.025) 4px)}
+
+/* â•â• SPLASH â•â• */
+#splash{position:fixed;inset:0;z-index:9999;background:var(--bg);display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:18px;transition:opacity .7s ease}
+#splash.out{opacity:0;pointer-events:none}
+.sp-title{font-family:var(--ff-h);font-size:clamp(2rem,7vw,3.6rem);color:var(--white);letter-spacing:.1em;text-align:center;line-height:1}
+.sp-title span{display:block;font-family:var(--ff-m);font-size:.2em;color:var(--sea);letter-spacing:.4em;margin-top:10px}
+.sp-rule{width:220px;height:1px;background:linear-gradient(90deg,transparent,var(--sea),transparent)}
+.sp-dots{display:flex;gap:12px}
+.sp-dot{width:9px;height:9px;border-radius:50%;animation:sp-p 1.6s ease-in-out infinite}
+.sp-dot:nth-child(1){background:var(--cr);animation-delay:0s}
+.sp-dot:nth-child(2){background:var(--wr);animation-delay:.2s}
+.sp-dot:nth-child(3){background:var(--hr);animation-delay:.4s}
+.sp-dot:nth-child(4){background:var(--mt);animation-delay:.6s}
+.sp-dot:nth-child(5){background:var(--mono);animation-delay:.8s}
+.sp-dot:nth-child(6){background:var(--nm);animation-delay:1s}
+@keyframes sp-p{0%,100%{opacity:.2;transform:scale(.6)}50%{opacity:1;transform:scale(1)}}
+.sp-bar{width:260px;height:2px;background:#1a1a2e;overflow:hidden;border-radius:1px}
+.sp-bar::after{content:'';display:block;width:45%;height:100%;background:linear-gradient(90deg,transparent,var(--sea),transparent);animation:bar 1.8s ease-in-out infinite}
+@keyframes bar{0%{transform:translateX(-200%)}100%{transform:translateX(400%)}}
+.sp-msg{font-family:var(--ff-m);font-size:.58rem;color:var(--muted);letter-spacing:.22em;text-transform:uppercase;animation:bl 1.1s steps(1) infinite}
+@keyframes bl{50%{opacity:0}}
+
+/* â•â• HEADER â•â• */
+.hdr{position:sticky;top:0;z-index:200;background:var(--panel);border-bottom:2px solid var(--sea);box-shadow:0 4px 30px rgba(0,180,204,.15)}
+.hdr-top{padding:10px 18px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--border);flex-wrap:wrap}
+.hdr-logo{font-family:var(--ff-h);font-size:clamp(1.2rem,3.5vw,1.8rem);letter-spacing:.08em;color:var(--white);white-space:nowrap}
+.hdr-logo em{color:var(--sea);font-style:normal}
+.hdr-div{width:1px;height:28px;background:var(--border);flex-shrink:0}
+.hdr-sub{font-family:var(--ff-m);font-size:.54rem;color:var(--muted);letter-spacing:.12em;text-transform:uppercase;line-height:1.55}
+.hdr-grow{flex:1}
+.hdr-clock{font-family:var(--ff-m);font-size:.78rem;color:var(--sea);letter-spacing:.1em;text-align:right;white-space:nowrap}
+.hdr-date{font-family:var(--ff-m);font-size:.52rem;color:var(--muted);text-align:right}
+.last-ref{font-family:var(--ff-m);font-size:.5rem;color:var(--muted);letter-spacing:.08em;white-space:nowrap}
+.last-ref.fresh{color:var(--green)}
+
+/* REFRESH BTN */
+.rf-btn{display:flex;align-items:center;gap:6px;border:1.5px solid var(--sea);background:transparent;
+  color:var(--sea);font-family:var(--ff-m);font-size:.58rem;padding:7px 14px;cursor:pointer;
+  letter-spacing:.12em;text-transform:uppercase;transition:all .2s;border-radius:3px;white-space:nowrap;font-weight:700}
+.rf-btn:hover{background:rgba(0,180,204,.12);box-shadow:0 0 14px rgba(0,180,204,.25)}
+.rf-btn:disabled{opacity:.4;cursor:not-allowed}
+.rf-spin{display:none;width:10px;height:10px;border:2px solid transparent;border-top-color:var(--sea);border-radius:50%;animation:spin .7s linear infinite}
+.rf-btn.loading .rf-spin{display:inline-block}
+.rf-btn.loading .rf-ico{display:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* NAV PILLS */
+.hdr-nav{padding:6px 18px;display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+.np{font-family:var(--ff-m);font-size:.54rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+  padding:4px 10px;border-radius:2px;cursor:pointer;border:1px solid;transition:all .2s;background:transparent;white-space:nowrap}
+.np:hover{background:rgba(255,255,255,.06)}
+.np-lp{border-color:var(--sea);color:var(--sea)}
+.np-wx{border-color:#4fc3f7;color:#4fc3f7}
+.np-tr{border-color:var(--red);color:var(--red)}
+.np-rail{border-color:#81c784;color:#81c784}
+.np-metro{border-color:var(--purple);color:var(--purple)}
+.np-mono{border-color:var(--mono);color:var(--mono)}
+.np-nm{border-color:var(--nm);color:var(--nm)}
+.np-fl{border-color:var(--amber);color:var(--amber)}
+.np-soc{border-color:var(--teal);color:var(--teal)}
+.np-wk{border-color:var(--muted);color:var(--muted)}
+
+/* â•â• TICKER â•â• */
+.ticker-wrap{background:linear-gradient(90deg,var(--red),#900010,var(--red));padding:6px 0;overflow:hidden;display:none;border-bottom:1px solid rgba(255,255,255,.1)}
+.ticker-track{display:flex;gap:70px;animation:tk 55s linear infinite;white-space:nowrap}
+.ticker-track:hover{animation-play-state:paused}
+@keyframes tk{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+.ti{font-family:var(--ff-m);font-size:.64rem;letter-spacing:.06em;color:#fff;flex-shrink:0}
+.ti strong{color:#ffe082}
+
+/* â•â• EMERGENCY BANNER â•â• */
+.em-bar{display:none;background:linear-gradient(90deg,#7F0010,var(--red),#7F0010);
+  padding:10px 20px;border-bottom:2px solid #FF6060;animation:em-fl 1.5s ease-in-out infinite}
+.em-bar.show{display:flex;align-items:center;gap:12px}
+@keyframes em-fl{0%,100%{opacity:1}50%{opacity:.8}}
+.em-ico{font-size:1.3rem;animation:bl 0.8s steps(1) infinite}
+.em-txt{font-family:var(--ff-m);font-size:.7rem;font-weight:700;color:#fff;letter-spacing:.06em;flex:1}
+.em-cls{background:none;border:1px solid rgba(255,255,255,.4);color:#fff;font-family:var(--ff-m);font-size:.54rem;padding:3px 10px;cursor:pointer;border-radius:2px}
+
+/* â•â• PAGE LAYOUT â•â• */
+.page{position:relative;z-index:1;max-width:1300px;margin:0 auto;padding:18px 16px 60px;display:flex;flex-direction:column;gap:0}
+
+/* â•â• IMD BANNER â•â• */
+.imd-banner{display:flex;align-items:center;gap:12px;padding:11px 16px;margin-bottom:4px;border-left:5px solid var(--border);font-family:var(--ff-m);font-size:.7rem;animation:ci .4s ease forwards}
+.ib-green{background:rgba(0,176,80,.07);border-left-color:var(--green)}
+.ib-yellow{background:rgba(255,208,0,.07);border-left-color:var(--yellow)}
+.ib-amber{background:rgba(255,140,0,.1);border-left-color:var(--amber);animation:am-p 2s ease-in-out infinite}
+.ib-red{background:rgba(232,0,29,.12);border-left-color:var(--red);animation:rd-p 1.2s ease-in-out infinite}
+@keyframes am-p{0%,100%{box-shadow:none}50%{box-shadow:0 0 12px rgba(255,140,0,.2)}}
+@keyframes rd-p{0%,100%{box-shadow:none}50%{box-shadow:0 0 16px rgba(232,0,29,.3)}}
+.imd-badge{padding:4px 11px;border:1px solid;border-radius:2px;font-weight:700;font-size:.6rem;letter-spacing:.14em;flex-shrink:0}
+.ibd-green{color:var(--green);border-color:var(--green)}
+.ibd-yellow{color:var(--yellow);border-color:var(--yellow)}
+.ibd-amber{color:var(--amber);border-color:var(--amber)}
+.ibd-red{color:var(--red);border-color:var(--red);animation:bl 1s steps(1) infinite}
+.imd-text{color:var(--text);flex:1;line-height:1.5}
+.imd-text strong{color:var(--white)}
+
+/* â•â• SECTION HEADERS â•â• */
+.sh{display:flex;align-items:center;gap:9px;padding:16px 0 10px;border-top:1px solid var(--border);margin-top:18px}
+.sh:first-child{border-top:none;margin-top:0}
+.sh-tag{font-family:var(--ff-m);font-size:.54rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;padding:3px 9px;border:1.5px solid;border-radius:2px}
+.sh-lp{color:var(--sea);border-color:var(--sea);background:rgba(0,180,204,.06)}
+.sh-wx{color:#4fc3f7;border-color:#4fc3f7;background:rgba(79,195,247,.06)}
+.sh-tr{color:var(--red);border-color:var(--red);background:rgba(232,0,29,.06)}
+.sh-rail{color:#81c784;border-color:#81c784;background:rgba(129,199,132,.06)}
+.sh-metro{color:var(--purple);border-color:var(--purple);background:rgba(128,48,200,.06)}
+.sh-mono{color:var(--mono);border-color:var(--mono);background:rgba(212,0,10,.06)}
+.sh-nm{color:var(--nm);border-color:var(--nm);background:rgba(0,116,168,.06)}
+.sh-fl{color:var(--amber);border-color:var(--amber);background:rgba(255,140,0,.06)}
+.sh-road{color:var(--yellow);border-color:var(--yellow);background:rgba(255,208,0,.06)}
+.sh-soc{color:var(--teal);border-color:var(--teal);background:rgba(0,180,204,.06)}
+.sh-safe{color:var(--green);border-color:var(--green);background:rgba(0,176,80,.06)}
+.sh-wk{color:var(--muted);border-color:var(--border-lt);background:rgba(255,255,255,.02)}
+.sh-title{font-family:var(--ff-h);font-size:1rem;letter-spacing:.06em;text-transform:uppercase;color:var(--white)}
+.sh-rule{flex:1;height:1px;background:linear-gradient(90deg,var(--border),transparent)}
+.sh-time{font-family:var(--ff-m);font-size:.5rem;color:var(--muted);letter-spacing:.1em}
+
+/* â•â• FOCUS STRIP â•â• */
+.focus-strip{background:var(--panel);border:1px solid var(--border);display:grid;grid-template-columns:1fr 1px 1fr 1px 1fr;margin-bottom:4px;animation:ci .4s ease forwards}
+.fsdiv{background:var(--border)}
+.fb{padding:11px 16px;display:flex;flex-direction:column;gap:5px}
+.fb-label{font-family:var(--ff-m);font-size:.48rem;color:var(--muted);letter-spacing:.18em;text-transform:uppercase}
+.fb-value{font-family:var(--ff-h);font-size:1.45rem;letter-spacing:.04em;line-height:1}
+.fv-ok{color:var(--green)}.fv-warn{color:var(--amber)}.fv-halt{color:var(--red)}
+.fb-sub{font-family:var(--ff-m);font-size:.54rem;color:var(--muted);line-height:1.4}
+@media(max-width:600px){.focus-strip{grid-template-columns:1fr}.fsdiv{display:none}.fb{padding:9px 14px;border-bottom:1px solid var(--border)}}
+
+/* â•â• CARDS â•â• */
+.card{background:var(--card);border:1px solid var(--border);border-radius:3px;overflow:hidden;opacity:0;animation:ci .4s ease forwards}
+@keyframes ci{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.ch{padding:8px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.02)}
+.ch-line{width:4px;height:20px;border-radius:1px;flex-shrink:0}
+.ch-title{font-family:var(--ff-h);font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;color:var(--white)}
+.ch-badge{font-family:var(--ff-m);font-size:.5rem;font-weight:700;padding:2px 8px;border-radius:10px;border:1px solid;letter-spacing:.1em;text-transform:uppercase;margin-left:auto;white-space:nowrap}
+.bk-ok{color:var(--green);border-color:var(--green);background:rgba(0,176,80,.09)}
+.bk-warn{color:var(--amber);border-color:var(--amber);background:rgba(255,140,0,.09)}
+.bk-halt{color:var(--red);border-color:var(--red);background:rgba(232,0,29,.09)}
+.bk-info{color:var(--teal);border-color:var(--teal);background:rgba(0,180,204,.09)}
+.cb{padding:12px 14px}
+
+/* â•â• GRID LAYOUTS â•â• */
+.twin{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.triple{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+@media(max-width:760px){.twin{grid-template-columns:1fr}}
+@media(max-width:900px){.triple{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.triple{grid-template-columns:1fr}}
+
+/* â•â• ALERT ITEMS â•â• */
+.alist{list-style:none;display:flex;flex-direction:column;gap:5px}
+.ai{display:grid;grid-template-columns:20px 1fr;gap:9px;padding:9px 11px;background:rgba(255,255,255,.015);border:1px solid var(--border);border-radius:2px;font-size:.77rem;line-height:1.55;color:var(--text);transition:border-color .15s}
+.ai:hover{border-color:var(--border-lt)}
+.ai.sr{border-left:3px solid var(--red);background:rgba(232,0,29,.04)}
+.ai.sa{border-left:3px solid var(--amber);background:rgba(255,140,0,.04)}
+.ai.sg{border-left:3px solid var(--green);background:rgba(0,176,80,.04)}
+.ai.sb{border-left:3px solid var(--purple);background:rgba(128,48,200,.04)}
+.ai.st{border-left:3px solid var(--teal);background:rgba(0,180,204,.04)}
+.ai.sn{border-left:3px solid var(--nm);background:rgba(0,116,168,.04)}
+.ai-ico{font-size:.8rem;padding-top:2px}
+.ai-txt strong{font-weight:700;color:var(--white)}
+.ai-txt em{font-style:italic;color:var(--muted);font-size:.7rem}
+
+/* â•â• WEATHER â•â• */
+.wx-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border);border:1px solid var(--border);margin-bottom:10px}
+.wx-stat{background:var(--card);padding:9px 10px;text-align:center}
+.wxl{font-family:var(--ff-m);font-size:.48rem;color:var(--muted);text-transform:uppercase;letter-spacing:.12em;margin-bottom:3px}
+.wxv{font-family:var(--ff-h);font-size:1.3rem;color:var(--white);line-height:1}
+.wxu{font-size:.54rem;color:var(--muted);font-family:var(--ff-m)}
+@media(max-width:480px){.wx-grid{grid-template-columns:repeat(2,1fr)}}
+.feels-bar{height:10px;background:linear-gradient(to right,#4fc3f7,#81c784,#fff59d,#ffcc80,#ef9a9a,#c62828);border:1px solid var(--border);border-radius:2px;position:relative;margin:6px 0 12px}
+.fm{position:absolute;top:-6px;width:3px;height:22px;background:var(--white);border-radius:1px;transform:translateX(-50%);transition:left .8s ease;box-shadow:0 0 6px rgba(255,255,255,.5)}
+.flbl{display:flex;justify-content:space-between;font-family:var(--ff-m);font-size:.46rem;color:var(--muted);margin-top:-6px}
+
+/* â•â• LINE STATUS STRIP â•â• */
+.lstrip{display:grid;gap:0;border:1px solid var(--border);background:var(--border);margin-bottom:10px}
+.lstrip-6{grid-template-columns:repeat(6,1fr)}
+.lstrip-4{grid-template-columns:repeat(4,1fr)}
+.lsc{background:var(--card);padding:9px 11px;border-right:1px solid var(--border)}
+.lsc:last-child{border-right:none}
+.ls-tag{font-family:var(--ff-m);font-size:.48rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:2px 6px;border-radius:2px;display:inline-block;margin-bottom:5px}
+.lt-cr{background:var(--cr);color:#fff}.lt-wr{background:var(--wr);color:#fff}
+.lt-hr{background:var(--hr);color:#fff}.lt-tr{background:var(--tr);color:#fff}
+.lt-mt{background:var(--mt);color:#fff}.lt-mn{background:var(--mono);color:#fff}
+.ls-sig{font-family:var(--ff-m);font-size:.58rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;display:flex;align-items:center;gap:4px;margin-bottom:4px}
+.ss-ok{color:var(--green)}.ss-warn{color:var(--amber)}.ss-halt{color:var(--red)}
+.sdot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.ss-ok .sdot{background:var(--green);box-shadow:0 0 5px var(--green)}
+.ss-warn .sdot{background:var(--amber);animation:ab 1.3s ease-in-out infinite;box-shadow:0 0 5px var(--amber)}
+.ss-halt .sdot{background:var(--red);animation:bl .7s steps(1) infinite;box-shadow:0 0 5px var(--red)}
+@keyframes ab{0%,100%{opacity:1}50%{opacity:.2}}
+.ls-note{font-size:.64rem;color:var(--muted);line-height:1.4}
+@media(max-width:700px){.lstrip-6{grid-template-columns:repeat(3,1fr)}.lstrip-4{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:400px){.lstrip-6,.lstrip-4{grid-template-columns:repeat(2,1fr)}}
+
+/* â•â• HOTSPOT GRID â•â• */
+.hsgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:8px}
+.hsc{background:rgba(255,255,255,.015);border:1px solid var(--border);border-top:3px solid;padding:8px 11px;transition:transform .15s}
+.hsc:hover{transform:translateY(-2px)}
+.hsc-r{border-top-color:var(--red)}.hsc-a{border-top-color:var(--amber)}.hsc-g{border-top-color:var(--green)}
+.hs-name{font-family:var(--ff-h);font-size:.88rem;color:var(--white);letter-spacing:.03em;margin-bottom:3px}
+.hs-badges{display:flex;gap:3px;flex-wrap:wrap;margin-bottom:5px}
+.hs-b{font-family:var(--ff-m);font-size:.44rem;padding:1px 5px;border:1px solid;border-radius:10px;text-transform:uppercase;letter-spacing:.06em}
+.hs-note{font-size:.68rem;font-weight:300;color:var(--muted);line-height:1.4}
+
+/* â•â• WORKS LIST â•â• */
+.wlist{list-style:none;display:flex;flex-direction:column;gap:5px}
+.wi{display:grid;grid-template-columns:22px 1fr auto;gap:8px;align-items:start;padding:8px 11px;background:rgba(255,255,255,.015);border:1px solid var(--border);border-left:3px solid var(--yellow)}
+.wi-ico{font-size:.8rem;padding-top:1px}
+.wi-txt{font-size:.74rem;font-weight:300;color:var(--text);line-height:1.5}
+.wi-txt strong{font-weight:700;color:var(--white)}
+.wi-eta{font-family:var(--ff-m);font-size:.5rem;color:var(--yellow);letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;padding-top:2px}
+
+/* â•â• PEAK HOURS â•â• */
+.pk-row{display:flex;gap:0;overflow-x:auto;padding-bottom:2px}
+.pk-slot{flex-shrink:0;width:50px;border-right:1px solid var(--border);text-align:center;padding:4px 0}
+.pk-slot:last-child{border-right:none}
+.pk-slot.pk-now{background:rgba(255,208,0,.07)}
+.pk-h{font-family:var(--ff-m);font-size:.46rem;color:var(--muted);margin-bottom:2px}
+.pk-bar{height:34px;margin:0 5px;position:relative}
+.pk-fill{position:absolute;bottom:0;left:0;right:0;border-radius:2px 2px 0 0;transition:height .5s ease}
+.pk-peak .pk-fill{background:var(--red)}.pk-high .pk-fill{background:var(--amber)}
+.pk-mod .pk-fill{background:var(--teal)}.pk-low .pk-fill{background:var(--border-lt)}
+.pk-lbl{font-family:var(--ff-m);font-size:.42rem;color:var(--muted);margin-top:2px;text-transform:uppercase}
+.pk-now .pk-lbl{color:var(--yellow);font-weight:700}
+
+/* â•â• SOCIAL FEED â•â• */
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:9px}
+.scard{background:rgba(255,255,255,.015);border:1px solid var(--border);padding:11px 13px;border-left:3px solid}
+.sc-hdr{display:flex;align-items:center;gap:7px;margin-bottom:7px}
+.sc-hdl{font-family:var(--ff-m);font-size:.62rem;font-weight:700;letter-spacing:.06em;text-decoration:none}
+.sc-type{font-family:var(--ff-m);font-size:.48rem;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-left:auto}
+.sc-txt{font-size:.74rem;font-weight:300;color:var(--text);line-height:1.55}
+.sc-time{font-family:var(--ff-m);font-size:.5rem;color:var(--muted);margin-top:6px}
+.sc-src{display:inline-block;font-family:var(--ff-m);font-size:.44rem;padding:1px 6px;border-radius:2px;background:rgba(255,255,255,.06);color:var(--muted);margin-top:4px}
+
+/* â•â• SAFETY CARDS â•â• */
+.sfgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+.sfcard{background:rgba(255,255,255,.015);border:1px solid var(--border);padding:10px 12px;display:grid;grid-template-columns:26px 1fr;gap:8px;align-items:start}
+.sfc-ico{font-size:1rem;padding-top:2px}
+.sfc-title{font-family:var(--ff-h);font-size:.76rem;text-transform:uppercase;letter-spacing:.06em;color:var(--white);margin-bottom:3px}
+.sfc-note{font-size:.7rem;font-weight:300;color:var(--muted);line-height:1.4}
+
+/* â•â• WEEKLY TABLE â•â• */
+.wtbl{width:100%;border-collapse:collapse;font-size:.74rem}
+.wtbl th{font-family:var(--ff-m);font-size:.5rem;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);padding:7px 10px;text-align:left;border-bottom:1px solid var(--border-lt);white-space:nowrap}
+.wtbl td{padding:7px 10px;border-bottom:1px solid rgba(255,255,255,.04);color:var(--text);font-weight:300;vertical-align:top;line-height:1.4}
+.wtbl tr.today td{background:rgba(255,208,0,.04)}
+.wtbl tr.today td:first-child{border-left:3px solid var(--yellow)}
+.wtbl tr:hover td{background:rgba(255,255,255,.025)}
+.rp{display:inline-flex;align-items:center;gap:3px;font-family:var(--ff-m);font-size:.48rem;padding:2px 6px;border-radius:10px;border:1px solid;text-transform:uppercase;letter-spacing:.06em;white-space:nowrap}
+.rp-h{color:var(--red);border-color:var(--red);background:rgba(232,0,29,.07)}
+.rp-m{color:var(--amber);border-color:var(--amber);background:rgba(255,140,0,.07)}
+.rp-l{color:var(--green);border-color:var(--green);background:rgba(0,176,80,.07)}
+
+/* â•â• JOURNEY CHECKER â•â• */
+.jf{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:11px}
+.jf-in{flex:1;min-width:140px;background:rgba(255,255,255,.04);border:1.5px solid var(--border);color:var(--white);font-family:var(--ff-m);font-size:.7rem;padding:9px 11px;outline:none;transition:border-color .2s;border-radius:2px}
+.jf-in:focus{border-color:var(--sea)}
+.jf-in::placeholder{color:var(--muted)}
+.jf-sel{background:rgba(255,255,255,.04);border:1.5px solid var(--border);color:var(--text);font-family:var(--ff-m);font-size:.7rem;padding:9px 11px;outline:none;cursor:pointer;border-radius:2px}
+.jf-btn{background:var(--sea);color:#000;border:none;font-family:var(--ff-h);font-size:.88rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:9px 20px;cursor:pointer;transition:all .2s;border-radius:2px}
+.jf-btn:hover{background:var(--teal)}
+.jf-btn:disabled{opacity:.4;cursor:not-allowed}
+.jr{background:rgba(255,255,255,.025);border:1.5px solid var(--border);border-left:4px solid var(--sea);padding:12px 14px;display:none;border-radius:2px}
+.jr.show{display:block}
+.jr p{font-size:.77rem;font-weight:300;color:var(--text);line-height:1.6;margin-bottom:5px}
+.jr strong{font-weight:700;color:var(--white)}
+.spin{display:inline-block;width:10px;height:10px;border:2px solid var(--border-lt);border-top-color:var(--sea);border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle;margin-right:6px}
+
+/* â•â• MEGA BLOCK â•â• */
+.mbk{background:rgba(255,208,0,.04);border:1px solid rgba(255,208,0,.2);border-left:3px solid var(--yellow);padding:8px 12px;margin-bottom:6px;border-radius:2px}
+.mbk-title{font-family:var(--ff-h);font-size:.88rem;color:var(--yellow);letter-spacing:.04em}
+.mbk-meta{font-family:var(--ff-m);font-size:.54rem;color:var(--muted);margin:2px 0}
+.mbk-detail{font-size:.72rem;color:var(--text);font-weight:300;line-height:1.5}
+
+/* â•â• SOURCES BAR â•â• */
+.src-bar{display:flex;flex-wrap:wrap;gap:7px;padding:11px 14px;border-top:1px solid var(--border);background:rgba(255,255,255,.01)}
+.src-lnk{display:flex;align-items:center;gap:4px;font-family:var(--ff-m);font-size:.52rem;color:var(--teal);text-decoration:none;letter-spacing:.06em;transition:color .2s;padding:2px 7px;border:1px solid rgba(0,180,204,.18);border-radius:2px}
+.src-lnk:hover{color:var(--sea);border-color:var(--sea)}
+.src-dot{width:4px;height:4px;border-radius:50%;background:var(--sea);flex-shrink:0}
+
+/* â•â• APP GRID â•â• */
+.app-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:7px;padding:12px 14px}
+.app-card{background:rgba(255,255,255,.025);border:1px solid var(--border);border-radius:3px;padding:8px 10px;text-decoration:none;transition:all .2s;display:flex;flex-direction:column;gap:4px}
+.app-card:hover{background:rgba(255,255,255,.05);border-color:var(--sea)}
+.app-ico{font-size:1.1rem}
+.app-name{font-family:var(--ff-h);font-size:.78rem;color:var(--white);letter-spacing:.05em}
+.app-desc{font-family:var(--ff-m);font-size:.48rem;color:var(--muted);letter-spacing:.06em}
+.app-dl{font-family:var(--ff-m);font-size:.48rem;color:var(--sea);letter-spacing:.08em;margin-top:2px}
+
+/* â•â• HANDLE GRID â•â• */
+.hdl-grid{display:flex;flex-wrap:wrap;gap:6px;padding:10px 14px}
+.hdl-chip{display:flex;align-items:center;gap:5px;font-family:var(--ff-m);font-size:.56rem;font-weight:700;padding:4px 10px;border-radius:2px;text-decoration:none;border:1px solid;transition:all .2s;letter-spacing:.04em}
+.hdl-chip:hover{transform:translateY(-1px)}
+.hdl-r{color:var(--red);border-color:var(--red);background:rgba(232,0,29,.08)}
+.hdl-a{color:var(--amber);border-color:var(--amber);background:rgba(255,140,0,.08)}
+.hdl-g{color:var(--green);border-color:var(--green);background:rgba(0,176,80,.08)}
+.hdl-b{color:var(--teal);border-color:var(--teal);background:rgba(0,180,204,.08)}
+.hdl-p{color:var(--purple);border-color:var(--purple);background:rgba(128,48,200,.08)}
+
+/* â•â• ROUTE CARD â•â• */
+.rcard{background:var(--card);border:1px solid var(--border);border-radius:3px;overflow:hidden;margin-bottom:9px}
+.rcard-head{display:flex;align-items:center;justify-content:space-between;padding:9px 13px;border-bottom:1px solid var(--border);background:rgba(255,255,255,.02)}
+.rcard-label{font-family:var(--ff-h);font-size:.95rem;letter-spacing:.04em;color:var(--sea)}
+.rstatus{display:flex;align-items:center;gap:6px;font-family:var(--ff-m);font-size:.58rem;font-weight:700}
+.rs-dot{width:8px;height:8px;border-radius:50%}
+.rs-ok .rs-dot{background:var(--green);box-shadow:0 0 6px var(--green)}.rs-ok{color:var(--green)}
+.rs-mod .rs-dot{background:var(--amber);box-shadow:0 0 6px var(--amber)}.rs-mod{color:var(--amber)}
+.rs-bad .rs-dot{background:var(--red);box-shadow:0 0 6px var(--red);animation:bl 1s infinite}.rs-bad{color:var(--red)}
+.rcard-body{padding:11px 13px}
+.rstep{display:flex;gap:9px;margin-bottom:8px;align-items:flex-start}
+.rnum{width:19px;height:19px;background:var(--sea);color:#000;border-radius:50%;font-size:.58rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;font-family:var(--ff-m)}
+.rtext{font-size:.76rem;color:var(--text);line-height:1.5}
+.rtext strong{color:var(--sea)}
+.rnote{font-size:.68rem;color:var(--muted);margin-top:2px}
+.rtime-bar{display:flex;gap:7px;padding:9px 13px;border-top:1px solid var(--border);background:rgba(255,255,255,.015);flex-wrap:wrap}
+.tc{display:flex;align-items:center;gap:4px;padding:4px 9px;border-radius:3px;font-family:var(--ff-m);font-size:.58rem;font-weight:700}
+.tc-best{background:rgba(0,176,80,.15);color:var(--green);border:1px solid rgba(0,176,80,.3)}
+.tc-ok{background:rgba(255,140,0,.12);color:var(--amber);border:1px solid rgba(255,140,0,.25)}
+.tc-bad{background:rgba(232,0,29,.12);color:var(--red);border:1px solid rgba(232,0,29,.25)}
+
+/* â•â• FOOTER â•â• */
+.pfoot{padding-top:18px;border-top:1px solid var(--border);margin-top:18px;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.pf-a{display:flex;align-items:center;gap:4px;font-family:var(--ff-m);font-size:.52rem;color:var(--muted);text-decoration:none;letter-spacing:.07em;transition:color .2s}
+.pf-a:hover{color:var(--text)}
+.pf-dot{width:4px;height:4px;border-radius:50%;background:var(--sea);flex-shrink:0}
+.pf-note{flex:1;text-align:right;font-family:var(--ff-m);font-size:.48rem;color:var(--muted);letter-spacing:.05em}
+</style>
+</head>
+<body>
+
+<!-- EMERGENCY BANNER -->
+<div class="em-bar" id="em-bar">
+  <span class="em-ico">ðŸš¨</span>
+  <span class="em-txt" id="em-txt">EMERGENCY ALERT</span>
+  <button class="em-cls" onclick="document.getElementById('em-bar').classList.remove('show')">DISMISS</button>
+</div>
+
+<!-- SPLASH -->
+<div id="splash">
+  <div class="sp-title">Mumbai<br>Navigator<span>City Intelligence Â· CR Â· WR Â· Metro Â· Monorail Â· Navi Mumbai</span></div>
+  <div class="sp-rule"></div>
+  <div class="sp-dots"><div class="sp-dot"></div><div class="sp-dot"></div><div class="sp-dot"></div><div class="sp-dot"></div><div class="sp-dot"></div><div class="sp-dot"></div></div>
+  <div class="sp-bar"></div>
+  <div class="sp-msg" id="sp-msg">Loading IMD Â· CR Â· WR Â· MCGM Â· MTP Â· Metro...</div>
+</div>
+
+<!-- HEADER -->
+<header class="hdr">
+  <div class="hdr-top">
+    <div class="hdr-logo">Mumbai <em>Navigator</em></div>
+    <div class="hdr-div"></div>
+    <div class="hdr-sub">IMD Â· MCGM Â· CR Â· WR Â· Metro Â· Monorail Â· MTP Â· Navi Mumbai<br>Lower Parel Â· Curry Road Â· City-Wide Intelligence</div>
+    <div class="hdr-grow"></div>
+    <div class="last-ref" id="last-ref">Not yet refreshed</div>
+    <div>
+      <div class="hdr-clock" id="hdr-clock">--:--:--</div>
+      <div class="hdr-date" id="hdr-date"></div>
+    </div>
+    <button class="rf-btn" id="rf-btn" onclick="doRefresh()">
+      <span class="rf-ico">â†»</span>
+      <span class="rf-spin"></span>
+      <span>â†» Recalculate Demo Advisory</span>
+    </button>
+  </div>
+  <div class="hdr-nav">
+    <button class="np np-lp"    onclick="goto('lp-sec')">ðŸ“ LP / CR Focus</button>
+    <button class="np np-wx"    onclick="goto('wx-sec')">ðŸŒ¡ Weather</button>
+    <button class="np np-tr"    onclick="goto('tr-sec')">ðŸš— Traffic</button>
+    <button class="np np-rail"  onclick="goto('rail-sec')">ðŸš‚ Local Trains</button>
+    <button class="np np-metro" onclick="goto('metro-sec')">ðŸš‡ Metro</button>
+    <button class="np np-mono"  onclick="goto('mono-sec')">ðŸš Monorail</button>
+    <button class="np np-nm"    onclick="goto('nm-sec')">ðŸ™ Navi Mumbai</button>
+    <button class="np np-fl"    onclick="goto('fl-sec')">ðŸŒŠ Waterlogging</button>
+    <button class="np np-road"  onclick="goto('road-sec')">ðŸš§ Road Works</button>
+    <button class="np np-soc"   onclick="goto('soc-sec')">ðŸ“¡ Live Feeds</button>
+    <button class="np np-wk"    onclick="goto('wk-sec')">ðŸ“… Weekly</button>
+  </div>
+</header>
+
+<!-- TICKER -->
+<div class="ticker-wrap" id="tw"><div class="ticker-track" id="tt"></div></div>
+
+<!-- PAGE -->
+<div class="page" id="page">
+  <div style="text-align:center;padding:80px 20px">
+    <span class="spin" style="width:16px;height:16px;display:inline-block"></span>
+    <div style="font-family:var(--ff-m);font-size:.68rem;letter-spacing:.22em;color:var(--muted);margin-top:12px">LOADING CITY INTELLIGENCEâ€¦</div>
+  </div>
+</div>
+
+<script>
+// â”€â”€ UTILS â”€â”€
+function goto(id){const el=document.getElementById(id);if(el)el.scrollIntoView({behavior:'smooth',block:'start'})}
+function setSp(m){const e=document.getElementById('sp-msg');if(e)e.textContent=m}
+function sCls(s){return s==='halt'?'ss-halt':s==='warn'?'ss-warn':'ss-ok'}
+function sLbl(s){return s==='halt'?'ðŸ›‘ SUSPENDED':s==='warn'?'âš ï¸ DELAYS':'âœ… NORMAL'}
+function fCls(s){return s==='halt'?'fv-halt':s==='warn'?'fv-warn':'fv-ok'}
+function fLbl(s){return s==='halt'?'ðŸ›‘ DISRUPTED':s==='warn'?'âš ï¸ CAUTION':'âœ… CLEAR'}
+function rPip(r){return r==='high'?`<span class="rp rp-h">â— HIGH</span>`:r==='med'?`<span class="rp rp-m">â— MOD</span>`:`<span class="rp rp-l">â— LOW</span>`}
+
+// Clock
+function tick(){
+  const n=new Date();
+  const c=document.getElementById('hdr-clock');const d=document.getElementById('hdr-date');
+  if(c)c.textContent=n.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true,timeZone:'Asia/Kolkata'});
+  if(d)d.textContent=n.toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'Asia/Kolkata'});
+}
+setInterval(tick,1000);tick();
+
+const PEAK=[
+  {h:'05',p:12,c:'pk-low'},{h:'06',p:40,c:'pk-mod'},{h:'07',p:84,c:'pk-peak'},
+  {h:'08',p:100,c:'pk-peak'},{h:'09',p:90,c:'pk-peak'},{h:'10',p:56,c:'pk-high'},
+  {h:'11',p:30,c:'pk-mod'},{h:'12',p:25,c:'pk-mod'},{h:'13',p:28,c:'pk-mod'},
+  {h:'14',p:24,c:'pk-mod'},{h:'15',p:31,c:'pk-mod'},{h:'16',p:54,c:'pk-high'},
+  {h:'17',p:88,c:'pk-peak'},{h:'18',p:100,c:'pk-peak'},{h:'19',p:94,c:'pk-peak'},
+  {h:'20',p:65,c:'pk-high'},{h:'21',p:34,c:'pk-mod'},{h:'22',p:14,c:'pk-low'}
+];
+
+// Local rule-based advisory engine. No external service is called.
+function buildMumbaiRuleBasedAdvisory(){
+  const data=getDemoData();
+  const hour=new Date().getHours();
+  const peak=hour>=7&&hour<=10||hour>=17&&hour<=20;
+  const heavyRain=String(data.imd_alert_level||'').toLowerCase().match(/orange|red/)||Number(data.weather?.rain_pct||0)>=50;
+  const railWarn=[data.line_status?.cr,data.line_status?.wr,data.line_status?.hr].some(s=>s&&s.status!=='ok');
+  data.source_note='Demo data only — not live. Local rule-based advisory generated from built-in Mumbai dashboard data. Verify IMD, BMC/MCGM, Mumbai Traffic Police, rail and metro sources before travel.';
+  if(heavyRain||railWarn){
+    data.imd_message+=' Local rule: use caution. Prefer rail/metro where operating normally, avoid flood-prone underpasses, and confirm official feeds before departure.';
+  }else if(peak){
+    data.imd_message+=' Local rule: peak-hour congestion expected. Leave early and monitor road/rail source links.';
+  }else{
+    data.imd_message+=' Local rule: no AI service is required; continue to verify official sources before travel.';
+  }
+  return data;
+}
+
+// â”€â”€ LIVE FETCH â”€â”€
+async function fetchLive(){
+  console.warn('Live Mumbai data unavailable: using clearly labeled demo data only.');
+  setSp('Live data unavailable — demo advisory only.');
+  return buildMumbaiRuleBasedAdvisory();
+}
+
+// Demo data only — not live
+function getDemoData(){
+  return{
+    emergency:null,
+    ticker_alerts:['ðŸŒ§ PRE-MONSOON: Humidity rising, showers post 3 PM Â· IMD Yellow Advisory','ðŸ”´ Senapati Bapat Marg: Metro Line 3 construction â€” single lane near Worli','ðŸš‚ CR Main Line: Minor 8â€“12 min delays from Thane/Kasara','ðŸŸ¡ WEH Bandraâ€“Andheri: Moderate 15â€“20 min delay','âœ… Bandra-Worli Sea Link: Clear Â· â‚¹85 toll Â· saves 25â€“40 min','ðŸš Monorail: Running normally â€” Chembur â†” Jacob Circle','ðŸ™ Navi Mumbai: Palm Beach Rd clear Â· Sion-Panvel NH moderate','âš ï¸ Elphinstone Rd station: Pre-monsoon flood watch active'],
+    imd_alert_level:'yellow',
+    imd_message:'Pre-monsoon transition. IMD Yellow Advisory â€” isolated heavy showers possible post-noon. Monitor @Indiametdept and mausam.imd.gov.in/mumbai.',
+    weather:{temp_c:33,feels_c:39,condition:'Partly Cloudy Â· Pre-Monsoon Humid',humidity:78,wind:'SW 15 km/h',rain_pct:35,visibility:'Moderate (5 km)'},
+    weather_alerts:[
+      {icon:'ðŸŒ§',sev:'a',text:'<strong>Rain chance 35% post-noon</strong> â€” Afternoon showers likely 3â€“6 PM. Carry umbrella. Known waterlogging spots activate within 45 min of heavy rain.'},
+      {icon:'ðŸŒ¡',sev:'a',text:'<strong>Heat index 39Â°C</strong> â€” Actual 33Â°C feels 39Â°C due to 78% humidity. Hydrate frequently, limit midday sun exposure.'},
+      {icon:'â˜€ï¸',sev:'g',text:'<strong>Morning clear (till 11 AM)</strong> â€” Good window for road travel. Take advantage of 0630â€“0800 for smooth road commute to Lower Parel.'}
+    ],
+    focus_status:{
+      lower_parel_road:'warn',lower_parel_note:'Senapati Bapat Marg congested â€” Metro Line 3 construction near Kamala Mills. Single-lane movement near Peninsula Business Park. Allow +20 min.',
+      curry_road_station:'ok',curry_road_note:'Curry Road (CR) operational. Trains from Thane running with minor 8â€“12 min delays. Platform dry and functional.',
+      elphinstone_station:'warn',elphinstone_note:'Elphinstone Rd (WR) â€” moderate crowding at peak. Known flood zone; pre-monsoon watch active. Use Mahalaxmi as alternate during rain.'
+    },
+    focus_guidance:[
+      'ðŸš‚ <strong>From Andheri / Bandra (WR):</strong> WR slow local to Elphinstone Road â€” walk 8 min to Kamala Mills. During rain, use Mahalaxmi (next station) + auto/cab.',
+      'ðŸš‚ <strong>From Thane / Dombivli (CR):</strong> CR Main Line to Curry Road (direct for Lower Parel corporate zone). Less crowded than Dadar. Fast trains preferred.',
+      'ðŸš— <strong>By road from south (Worli / BKC):</strong> Sea Link (â‚¹85) â†’ Dr Annie Besant Rd is fastest. Avoid Senapati Bapat Marg during peak (Metro construction).',
+      'ðŸš‡ <strong>Metro option:</strong> Metro Line 1 (Versovaâ€“Ghatkopar) to Marol / BKC area + cab to Lower Parel. Line 2A/7 for northern suburbs to Andheri interchange.',
+      'ðŸš <strong>Monorail:</strong> Chembur â†’ Jacob Circle (18 min) â€” useful for Matunga / Chinchpokli area commuters. Walk or auto 12 min to Lower Parel from Jacob Circle.',
+      'ðŸƒ <strong>From Dadar (interchange):</strong> Alight Dadar (CR or WR) â†’ cab/auto via Tulsi Pipe Rd or Parel TT â†’ Lower Parel in ~12 min, â‚¹60â€“90.',
+      'ðŸ™ <strong>From Navi Mumbai:</strong> CR from Vashi/Belapur to Kurla â†’ CR Main Line to Curry Road. OR bus to Thane then CR. Eastern Freeway for road.'
+    ],
+    traffic_alerts:[
+      {icon:'ðŸ”´',sev:'r',text:'<strong>Senapati Bapat Marg (Lower Parel):</strong> Metro Line 3 infra work â€” lane reduction near Worli junction. Peak delays 35â€“50 min.',route:'Senapati Bapat Marg'},
+      {icon:'ðŸ”´',sev:'r',text:'<strong>Dr Annie Besant Road (Worli):</strong> Heavy inbound traffic from Sea Link; signal congestion at Worli Naka. Allow 20 extra min.',route:'Annie Besant Rd'},
+      {icon:'ðŸŸ¡',sev:'a',text:'<strong>Western Express Highway (Bandraâ€“Andheri):</strong> Moderateâ€“heavy; 15â€“25 min delays northbound. Use Sea Link for south Mumbai.',route:'WEH'},
+      {icon:'ðŸŸ¡',sev:'a',text:'<strong>Parelâ€“Dadar (Dr Ambedkar Rd):</strong> Moderate congestion near Parel TT junction and Century Mills flyover approach.',route:'Parelâ€“Dadar Rd'},
+      {icon:'ðŸŸ¡',sev:'a',text:'<strong>LBS Marg (Kurla):</strong> Slow near Kurla Junction; vehicles queuing for CSMT corridor. Trans-Harbour / Navi Mumbai commuters affected.',route:'LBS Marg'},
+      {icon:'ðŸŸ¡',sev:'a',text:'<strong>NM Joshi Marg (Jacob Circleâ€“LP):</strong> Road patch work near Elphinstone Rd FOB â€” single-lane bottleneck.',route:'NM Joshi Marg'},
+      {icon:'ðŸŸ¡',sev:'a',text:'<strong>Sionâ€“Panvel Highway (Navi Mumbai entry):</strong> Moderate congestion near Sion Circle and Dharavi junction during peak.',route:'Sionâ€“Panvel Hwy'},
+      {icon:'ðŸŸ¢',sev:'g',text:'<strong>Eastern Express Highway (Thaneâ€“Sion):</strong> Flowing freely. Best approach for eastern suburb commuters to Lower Parel.',route:'EEH'},
+      {icon:'ðŸŸ¢',sev:'g',text:'<strong>Bandra-Worli Sea Link:</strong> Moving freely. â‚¹85 toll â€” saves 25â€“40 min vs WEH coastal. Best for Andheri/BKC to Lower Parel.',route:'Sea Link'}
+    ],
+    line_status:{
+      cr:{status:'warn',summary:'CR Main Line: Minor signal delays from Thane â€” 8â€“12 min on fast trains. Curry Road and Parel stations unaffected.',delay_min:10},
+      wr:{status:'ok',summary:'WR all services normal. Elphinstone Road moderate crowd during peak. Check @WesternRly before boarding.',delay_min:0},
+      hr:{status:'ok',summary:'Harbour Line running. Chunabhatti and Kurla on pre-monsoon flood watch. Monitor during afternoon rain.',delay_min:0},
+      tr:{status:'ok',summary:'Trans-Harbour (Thaneâ€“Vashi) running normally. Key for Navi Mumbai â†” Thane â†” CR interchange.',delay_min:0}
+    },
+    train_alerts:[
+      {line:'WR',icon:'âš ï¸',sev:'a',text:'<strong>Elphinstone Rd Station (WR):</strong> Chronic flood-risk zone. During heavy rain platform and approach submerge in 45 min. Have road/Mahalaxmi backup.'},
+      {line:'CR',icon:'âš ï¸',sev:'a',text:'<strong>Curry Road (CR):</strong> Trains from Kasara/Karjat side 8â€“12 min delayed. Take next fast train from Thane rather than slow local.'},
+      {line:'CR',icon:'âœ…',sev:'g',text:'<strong>Parel Station (CR):</strong> Operational and less crowded than Dadar â€” preferred for eastern suburb commuters to Lower Parel offices.'},
+      {line:'WR',icon:'âœ…',sev:'g',text:'<strong>Mahalaxmi (WR):</strong> Better alternate to Elphinstone Rd. Short auto/cab to Lower Parel (8 min, â‚¹50â€“70).'},
+      {line:'CR',icon:'âš ï¸',sev:'a',text:'<strong>Dadar interchange (CR+WR):</strong> Very crowded but functional. Platform 2 (CR) less crowded in AM peak. Use for WRâ†’CR switch.'},
+      {line:'HR',icon:'âš ï¸',sev:'b',text:'<strong>Harbour Line â€” Chunabhatti watch:</strong> Flood-prone station. Service suspended during any heavy rain event.'},
+      {line:'TR',icon:'â„¹ï¸',sev:'t',text:'<strong>Trans-Harbour (Thaneâ€“Vashi):</strong> Running normally â€” key connector for Navi Mumbai commuters to CR Main Line at Thane.'},
+      {line:'CR',icon:'â„¹ï¸',sev:'b',text:'<strong>Mega Block advisory:</strong> No confirmed block this weekend. Verify by Saturday via @Central_Railway or m-Indicator app.'}
+    ],
+    mega_blocks:[
+      {title:'No Confirmed Mega Blocks',when:'This weekend',corridor:'CR & WR',detail:'No scheduled Mega Blocks announced. Typically confirmed 48â€“72 hrs ahead. Monitor @Central_Railway and @WesternRly Saturday morning. Also check m-Indicator or NTES app.'}
+    ],
+    metro_lines:[
+      {name:'Line 1 â€” Versova â†” Ghatkopar',color:'#E8001D',status:'ok',freq:'4â€“5 min peak',note:'Normal operations. Key for western suburbs to Andheri / BKC corridor.'},
+      {name:'Line 2A â€” Dahisar â†” DN Nagar',color:'#FF8C00',status:'ok',freq:'6 min',note:'Normal service. Connects northern suburbs toward Andheri.'},
+      {name:'Line 7 â€” Dahisar E â†” Andheri E',color:'#FFD000',status:'ok',freq:'6 min',note:'Normal. Useful for eastern corridor commuters to Andheri interchange.'},
+      {name:'Line 2B â€” DN Nagar â†” Mandale',color:'#00B050',status:'warn',freq:'8 min',note:'Minor technical delay reported. Check @MMMOCL_Official before travel.'},
+      {name:'Line 9 â€” Dahisar E â†” Mira Road',color:'#8030C8',status:'ok',freq:'8 min',note:'Normal service. Extends Metro reach into Mira-Bhayander corridor.'},
+      {name:'Line 3 (Aqua) â€” BKC â†” Aarey',color:'#00B4CC',status:'ok',freq:'7 min',note:'Underground line. Normal operations. Key for BKC and Airport access. @MumbaiMetro3'}
+    ],
+    monorail:{status:'ok',summary:'Mumbai Monorail running normal operations â€” Chembur â†” Jacob Circle (18 min end-to-end). All 8 stations operational.',first:'0600',last:'2300',freq:'8â€“10 min',route:'Chembur â†’ Bhakti Park â†’ Wadala â†’ GTB Nagar â†’ Mysore Colony â†’ Bharat Petrol Pump â†’ Antop Hill â†’ Jacob Circle (Sant Gadge Maharaj Chowk)'},
+    navi_mumbai:{
+      overall:'ok',
+      road_note:'Palm Beach Road clear. Sion-Panvel Highway moderate near Sion Circle. Thane-Belapur Road (TBR) moderate near Airoli and Turbhe.',
+      nmmt_note:'NMMT buses running on schedule. AC routes to Dadar/CST operating normally. Check @NMMConline for live updates.',
+      alerts:[
+        {icon:'ðŸŸ¡',sev:'a',text:'<strong>Sionâ€“Panvel Highway near Sion Circle:</strong> Moderate congestion peak hours. Use Eastern Freeway (from Ghatkopar) as alternate.'},
+        {icon:'ðŸŸ¡',sev:'a',text:'<strong>Thane-Belapur Road (Airoliâ€“Turbhe):</strong> Moderate peak-hour slowdown near APMC junction. Allow +10 min.'},
+        {icon:'ðŸŸ¢',sev:'g',text:'<strong>Palm Beach Road (Belapurâ€“Vashi):</strong> Flowing freely. Best coastal alternate for southern Navi Mumbai commuters.'},
+        {icon:'ðŸŸ¢',sev:'g',text:'<strong>Vashi / Belapur CR stations:</strong> Trans-Harbour Line running normally. Change at Thane for CR Main Line to Kurla/Dadar/Curry Rd.'},
+        {icon:'â„¹ï¸',sev:'t',text:'<strong>NMMT AC Bus (Belapur/Vashi â†’ Dadar/CST):</strong> Running on schedule. Comfortable option avoiding train crowds during peak. Check Chalo app.'},
+        {icon:'âš ï¸',sev:'a',text:'<strong>Navi Mumbai Waterlogging Watch:</strong> Ghansoli underpass and Turbhe bridge approaches historically flood during heavy rain. Monitor NMMC alerts.'}
+      ]
+    },
+    waterlogging:[
+      {name:'Elphinstone Road Station (WR)',type:'station',risk:'high',lines:['WR'],note:'Chronically floods during heavy rain. Platform and approach submerge in 45 min. Lower Parel commuters â€” have road backup ready.'},
+      {name:'Senapati Bapat Marg (Lower Parel)',type:'road',risk:'high',lines:[],note:'Low-lying stretches near Kamala Mills and Peninsula Business Park flood within 1 hour of heavy rain.'},
+      {name:'NM Joshi Marg Underpass',type:'underpass',risk:'high',lines:[],note:'Underpass near Jacob Circle regularly closes during monsoon â€” diverts significant traffic to Parel TT.'},
+      {name:'Curry Road area (CR)',type:'station',risk:'med',lines:['CR'],note:'Station and surroundings have moderate flood risk. Sion-end tracks monitored during rain events.'},
+      {name:'Hindmata, Dadar',type:'road',risk:'high',lines:[],note:'Junction between WR and CR corridors â€” knee-deep flooding during even moderate rain. Auto/cab diversions inevitable.'},
+      {name:'Chunabhatti Station (HR)',type:'station',risk:'high',lines:['HR'],note:'Harbour Line most flood-prone station. Service suspension expected during any heavy rain event.'},
+      {name:'Kurla Station area',type:'station',risk:'high',lines:['CR','HR'],note:'Junction flooding affects both CR and Harbour Line services. CR Main Line delays cascade from here.'},
+      {name:'Sion Junction',type:'road',risk:'high',lines:['CR'],note:'Road and track-level flooding; Sion station approach from Dharavi side floods within 1 hour.'},
+      {name:'Andheri Subway',type:'underpass',risk:'high',lines:['WR'],note:'Closes within 1 hour of heavy rain. Massive traffic redistribution on WEH and Link Road results.'},
+      {name:'Parel TT Junction',type:'road',risk:'med',lines:[],note:'Road-level flooding disrupts approach to CR Parel station from west side during sustained rain.'},
+      {name:'Kings Circle, Matunga',type:'road',risk:'high',lines:[],note:'Low-lying neighbourhood; waist-level flooding annually. Approach to Matunga CR from south affected.'},
+      {name:'Milan Subway, Vile Parle',type:'underpass',risk:'high',lines:[],note:"Mumbai's worst waterlogging underpasses. Closes within 30 min of heavy shower â€” use SV Road alternate."},
+      {name:'Ghansoli Underpass (Navi Mumbai)',type:'underpass',risk:'high',lines:[],note:'Navi Mumbai â€” Ghansoli underpass floods rapidly during heavy rain. Use TBR surface road.'},
+      {name:'Turbhe Bridge Approach (NM)',type:'road',risk:'med',lines:[],note:'Navi Mumbai â€” low-lying approach road floods during sustained rain. Use alternate via Kopar Khairane.'},
+      {name:'Wadala (Monorail corridor)',type:'road',risk:'med',lines:['Mono'],note:'Service road near Wadala Monorail station floods during heavy rain â€” pedestrian access affected.'},
+      {name:'Govandi Station (HR)',type:'station',risk:'med',lines:['HR'],note:'Adjacent coastal wetlands; storm surge + rain creates track-level water risk on Harbour Line.'}
+    ],
+    road_works:[
+      {area:'Senapati Bapat Marg, Lower Parel',detail:'Metro Line 3 underground station and infra work near Worli junction â€” road narrowing.',impact:'Single lane; 35â€“50 min peak delays',eta:'Ongoing 2025'},
+      {area:'Bandra Kurla Complex connector',detail:'BKCâ€“Kurla elevated road Phase 2 disrupting LBS Marg access near Kurla T-junction.',impact:'Lane reduction northbound',eta:'Ongoing'},
+      {area:'Elphinstone Rd Footover Bridge',detail:'FOB repairs and platform extension work. Pedestrian diversion in place.',impact:'Single-lane approach; crowding',eta:'Q3 2025'},
+      {area:'NM Joshi Marg, Jacob Circle',detail:'Storm drain repair and road re-surfacing after pre-monsoon PWD inspection.',impact:'Bottleneck near underpass peak hrs',eta:'2â€“3 weeks'},
+      {area:'WEH â€” Bandra to Khar',detail:'Crash barrier replacement. Lane narrowing northbound carriageway.',impact:'Moderate delays northbound',eta:'Ongoing'},
+      {area:'Eastern Freeway on-ramp (Anik)',detail:'Toll plaza expansion and lane marking work at Anik end.',impact:'Minor delays entering freeway',eta:'1 month'},
+      {area:'Sionâ€“Panvel NH (Sion Circle)',detail:'Road widening Phase II. Service lane closed; main carriageway restricted.',impact:'Slow approach from Navi Mumbai during peak',eta:'Dec 2025'}
+    ],
+    navigation_guidance:[
+      {icon:'ðŸš‚',title:'Best Train: CR Curry Road Direct',note:'CR Main Line from Thane/eastern suburbs to Curry Road is the most direct Lower Parel route. Less crowded than Dadar. Fast trains preferred.'},
+      {icon:'ðŸš‚',title:'WR Alternative: Mahalaxmi > Elphinstone',note:'During rain or heavy crowd, Mahalaxmi (WR) is safer. Short auto/cab to Lower Parel (8 min, â‚¹50â€“70).'},
+      {icon:'ðŸš—',title:'Best Road: Sea Link + Annie Besant',note:'Sea Link (â‚¹85) â†’ Dr Annie Besant Rd is fastest from west/BKC. Skip Senapati Bapat Marg during peak (Metro construction lane reduction).'},
+      {icon:'ðŸš',title:'Monorail: Chembur / Wadala',note:'For Chembur/Matunga commuters: Monorail to Jacob Circle (18 min) then auto to Lower Parel (~12 min). Avoids all road congestion on NM Joshi Marg.'},
+      {icon:'â°',title:'Optimal Time Window: 0630â€“0800',note:'Roads, trains and autos most available before 0800 AM. Evening window: post 2030. Worst: 0800â€“1000 and 1730â€“2000.'},
+      {icon:'ðŸŒ§',title:'Rain Contingency',note:'If rain starts: switch to CR (less flood-prone at LP end). Avoid Elphinstone Rd station, NM Joshi underpass, Senapati Bapat low-lying stretches.'},
+      {icon:'ðŸ™',title:'From Navi Mumbai',note:'CR Trans-Harbour to Thane â†’ CR Main Line to Curry Road is most reliable. Eastern Freeway for road. Allow 90 min during peak from Belapur/Vashi.'}
+    ],
+    safety_tips:[
+      {icon:'âš ï¸',title:'Never Cross Flooded Underpasses',note:'Depth is deceptive. If barriers absent and water present â€” reverse and reroute. 30 cm water can stall most cars. Call 100 if stranded.'},
+      {icon:'ðŸ’§',title:'Hydrate & Cover',note:'Heat index 39Â°C today. Carry 1 L+ water. Avoid platform crowds 0800â€“1000 and 1700â€“1930.'},
+      {icon:'ðŸ“±',title:'Check Before You Go',note:'@MTPHereToHelp, @Central_Railway, @WesternRly on X before departing. IMD: mausam.imd.gov.in/mumbai. App: NTES for train status.'},
+      {icon:'ðŸ”‹',title:'Power Bank Essential',note:'Monsoon delays can run 1â€“2 hours. Keep phone charged for navigation, RailMadad complaints, and emergency contact.'},
+      {icon:'ðŸš¨',title:'Emergency Numbers',note:'Police: 100 Â· Fire: 101 Â· Ambulance: 102 Â· Railway Helpline: 139 Â· MCGM Disaster: 1916 Â· Traffic Police: 103 Â· BEST helpline: 1800-22-7777'},
+      {icon:'ðŸŽ’',title:'Monsoon Commuter Kit',note:'Compact umbrella, waterproof bag cover, spare footwear, ORS sachets. Wet station platforms are slippery â€” step carefully.'}
+    ],
+    social_updates:[
+      {handle:'@MTPHereToHelp',color:'#E8001D',type:'Traffic Police',content:'Traffic slow on Senapati Bapat Marg due to Metro construction near Worli. Commuters advised alternate routes. Annie Besant Rd moving freely.',time:'45 min ago',priority:'critical'},
+      {handle:'@mybmc',color:'#00B050',type:'BMC/MCGM',content:'Pre-monsoon drain cleaning completed across Ward G/N and G/S covering Lower Parel and Worli wards. 94% drains cleared.',time:'2 hrs ago',priority:'critical'},
+      {handle:'@Central_Railway',color:'#C8111A',type:'Central Railway',content:'CR Main Line trains from Karjat/Kasara running 8â€“10 min late. Fast trains from Thane on schedule. Curry Road and Parel stations normal.',time:'30 min ago',priority:'critical'},
+      {handle:'@drmmumbaicr',color:'#C8111A',type:'DRM Mumbai CR',content:'Special train services arranged for peak hour on CR Main Line. Passengers advised to use fast trains from Thane for Dadar/Lower Parel.',time:'1 hr ago',priority:'high'},
+      {handle:'@WesternRly',color:'#0D4F8C',type:'Western Railway',content:'WR services normal all lines. Elphinstone Road on pre-monsoon monitoring. FASTag counters live at all suburban stations.',time:'1 hr ago',priority:'critical'},
+      {handle:'@MumbaiMetro3',color:'#00B4CC',type:'Metro Line 3',content:'Line 3 (Aqua â€” BKC to Aarey) operating normally. Last train 2305. AC coaches maintain 22Â°C for comfort during humid weather.',time:'1.5 hrs ago',priority:'critical'},
+      {handle:'@MMMOCL_Official',color:'#7030A0',type:'Maha Metro',content:'Metro Lines 2A and 7 running with normal frequency. Line 2B minor technical delay resolved. All stations operational.',time:'2 hrs ago',priority:'critical'},
+      {handle:'@Navimumpolice',color:'#0074A8',type:'Navi Mumbai Police',content:'Road clear on Palm Beach Road and TBR. Minor congestion near Airoli APMC during peak. Sion-Panvel NH moderate.',time:'40 min ago',priority:'high'},
+      {handle:'@NMMConline',color:'#0074A8',type:'NMMC',content:'Pre-monsoon drain audit completed in Ghansoli and Turbhe wards. Waterlogging watch active for Ghansoli underpass during rain.',time:'3 hrs ago',priority:'high'},
+      {handle:'@myBESTBus',color:'#FF8C00',type:'BEST Buses',content:'BEST AC bus services to Lower Parel and Dadar running on schedule. Route 310 and 332 near LP. Check Chalo app for live location.',time:'1 hr ago',priority:'high'},
+      {handle:'@RoadsOfMumbai',color:'#FFD000',type:'Roads Monitor',content:'Update: Senapati Bapat Marg lane reduction continuing near Worli Metro station work. Lane cones visible from Kamala Mills junction.',time:'50 min ago',priority:'high'},
+      {handle:'@MumbaiPolice',color:'#0070C0',type:'Mumbai Police',content:'Traffic advisory: Lane restrictions on Dr Annie Besant Rd near Lotus Petals junction. Vehicles advised via Worli Seaface Road.',time:'25 min ago',priority:'high'}
+    ],
+    weekly_outlook:[
+      {day:'Today (Mon)',today:true,wx:'33Â°C Partly Cloudy',traffic:'Heavy WEH/Senapati',rail:'Minor CR delays',risk:'med',advisory:'CR to Curry Rd best. Sea Link for road. Avoid Senapati Bapat peak.'},
+      {day:'Tuesday',today:false,wx:'31Â°C Showery PM',traffic:'Moderateâ€“Heavy',rail:'Monitor WR/CR',risk:'high',advisory:'Pre-monsoon shower 3â€“7 PM. Use CR, avoid Elphinstone Rd if raining.'},
+      {day:'Wednesday',today:false,wx:'32Â°C Partly Cloudy',traffic:'Moderate',rail:'Normal expected',risk:'med',advisory:'Better day. Good road window 0630â€“0800. Watch afternoon forecast.'},
+      {day:'Thursday',today:false,wx:'30Â°C Cloudy/Rain',traffic:'Heavy AM/PM',rail:'Possible delays',risk:'high',advisory:'Carry waterproofs. Waterlogging likely Elphinstone/Hindmata. Metro + cab combo.'},
+      {day:'Friday',today:false,wx:'31Â°C Humid/Shower',traffic:'Peak + possible rain',rail:'Mega block watch',risk:'high',advisory:'Friday rush + rain. Check @Central_Railway for weekend mega block.'},
+      {day:'Saturday',today:false,wx:'29Â°C Rain possible',traffic:'Moderate',rail:'Mega block risk',risk:'med',advisory:'Mega block possible CR/WR. Verify by Sat morning. Light traffic if no block.'},
+      {day:'Sunday',today:false,wx:'28Â°C Scattered rain',traffic:'Light',rail:'Mega block likely',risk:'med',advisory:'CR Mega block typically 0700â€“1100 Sunday. Confirm @Central_Railway.'}
+    ],
+    source_note:'Demo data only — not live. Live feeds are unavailable; verify IMD, MTP, BMC, rail and metro sources before travel.'
+  };
+}
+
+// â”€â”€ RENDER â”€â”€
+function render(d){
+  const pg=document.getElementById('page');
+  pg.innerHTML='';
+  const ts=new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',hour12:true,timeZone:'Asia/Kolkata'});
+
+  // Emergency
+  if(d.emergency){
+    const eb=document.getElementById('em-bar');
+    document.getElementById('em-txt').textContent=d.emergency;
+    eb.classList.add('show');
+  }
+
+  // Ticker
+  const alerts=d.ticker_alerts||[];
+  if(alerts.length){
+    document.getElementById('tw').style.display='block';
+    const items=alerts.map(a=>`<span class="ti">${a}</span>`).join('');
+    document.getElementById('tt').innerHTML=items+items;
+  }
+
+  // IMD Banner
+  const lvl=d.imd_alert_level||'green';
+  const lm={green:['ib-green','ibd-green','ðŸŸ¢ NO WARNING'],yellow:['ib-yellow','ibd-yellow','ðŸŸ¡ YELLOW ALERT'],amber:['ib-amber','ibd-amber','ðŸŸ  AMBER ALERT'],red:['ib-red','ibd-red','ðŸ”´ RED ALERT']}[lvl]||['ib-green','ibd-green','ðŸŸ¢ CLEAR'];
+  pg.insertAdjacentHTML('beforeend',`
+    <div class="imd-banner ${lm[0]}" id="wx-sec">
+      <span class="imd-badge ${lm[1]}">${lm[2]}</span>
+      <span class="imd-text"><strong>IMD Mumbai:</strong> ${d.imd_message||''}</span>
+      <a href="https://mausam.imd.gov.in/mumbai/" target="_blank" style="font-family:var(--ff-m);font-size:.5rem;color:var(--muted);text-decoration:none;white-space:nowrap">mausam.imd.gov.in â†—</a>
+    </div>`);
+
+  // Focus Strip
+  const fs=d.focus_status||{};
+  pg.insertAdjacentHTML('beforeend',`
+    <div id="lp-sec"></div>
+    <div class="sh"><span class="sh-tag sh-lp">[ðŸ“ LOWER PAREL Â· CURRY ROAD FOCUS]</span><span class="sh-title">Today's Destination Status</span><div class="sh-rule"></div><span class="sh-time">As of ${ts}</span></div>
+    <div class="focus-strip">
+      <div class="fb"><div class="fb-label">Lower Parel Road</div><div class="fb-value ${fCls(fs.lower_parel_road||'ok')}">${fLbl(fs.lower_parel_road||'ok')}</div><div class="fb-sub">${fs.lower_parel_note||'â€”'}</div></div>
+      <div class="fsdiv"></div>
+      <div class="fb"><div class="fb-label">Curry Road Station (CR)</div><div class="fb-value ${fCls(fs.curry_road_station||'ok')}">${fLbl(fs.curry_road_station||'ok')}</div><div class="fb-sub">${fs.curry_road_note||'â€”'}</div></div>
+      <div class="fsdiv"></div>
+      <div class="fb"><div class="fb-label">Elphinstone Rd Station (WR)</div><div class="fb-value ${fCls(fs.elphinstone_station||'ok')}">${fLbl(fs.elphinstone_station||'ok')}</div><div class="fb-sub">${fs.elphinstone_note||'â€”'}</div></div>
+    </div>`);
+
+  // Focus Guidance
+  pg.insertAdjacentHTML('beforeend',`
+    <div class="card" style="margin-bottom:4px">
+      <div class="ch"><div class="ch-line" style="background:var(--sea)"></div><span class="ch-title">How to Reach Lower Parel &amp; Curry Road Today</span><span class="ch-badge bk-info">LIVE GUIDANCE</span></div>
+      <div class="cb"><ul class="alist">${(d.focus_guidance||[]).map(g=>`<li class="ai st"><span class="ai-ico">ðŸ“</span><span class="ai-txt">${g}</span></li>`).join('')}</ul></div>
+    </div>`);
+
+  // Weather
+  const wx=d.weather||{};
+  const fp=Math.min(100,Math.max(0,((wx.feels_c||36)-20)/25*100));
+  pg.insertAdjacentHTML('beforeend',`
+    <div class="sh"><span class="sh-tag sh-wx">[ðŸŒ¡ WEATHER]</span><span class="sh-title">IMD Mumbai Â· Conditions &amp; Advisory</span><div class="sh-rule"></div><a href="https://mausam.imd.gov.in/mumbai/" target="_blank" style="font-family:var(--ff-m);font-size:.5rem;color:var(--muted);text-decoration:none">IMD Mumbai â†—</a></div>
+    <div class="twin">
+      <div class="card">
+        <div class="ch"><div class="ch-line" style="background:#4fc3f7"></div><span class="ch-title">Current Conditions</span></div>
+        <div class="cb">
+          <div class="wx-grid">
+            <div class="wx-stat"><div class="wxl">Temp</div><div class="wxv">${wx.temp_c||'â€”'}<span class="wxu">Â°C</span></div></div>
+            <div class="wx-stat"><div class="wxl">Humidity</div><div class="wxv">${wx.humidity||'â€”'}<span class="wxu">%</span></div></div>
+            <div class="wx-stat"><div class="wxl">Wind</div><div class="wxv" style="font-size:.85rem;line-height:1.2">${wx.wind||'â€”'}</div></div>
+            <div class="wx-stat"><div class="wxl">Rain</div><div class="wxv">${wx.rain_pct||0}<span class="wxu">%</span></div></div>
+          </div>
+          <div style="font-family:var(--ff-m);font-size:.54rem;color:var(--muted);margin-bottom:5px">FEELS LIKE ${wx.feels_c||'â€”'}Â°C Â· ${wx.condition||''} Â· ${wx.visibility||''}</div>
+          <div class="feels-bar"><div class="fm" style="left:${fp}%"></div></div>
+          <div class="flbl"><span>20Â°</span><span>27Â°</span><span>34Â°</span><span>40Â°</span><span>45Â°+</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ch"><div class="ch-line" style="background:#4fc3f7"></div><span class="ch-title">Weather Alerts &amp; Advisory</span></div>
+        <div class="cb"><ul class="alist">${(d.weather_alerts||[]).map(a=>`<li class="ai s${a.sev}"><span class="ai-ico">${a.icon}</span><span class="ai-txt">${a.text}</span></li>`).join('')}</ul></div>
+      </div>
+    </div>`);
+
+  // Peak Hours
+  const curH=new Date().getHours();
+  pg.insertAdjacentHTML('beforeend',`
+    <div class="card" style="margin-top:10px">
+      <div class="ch"><div class="ch-line" style="background:var(--amber)"></div><span class="ch-title">Today's Congestion Pattern</span><span class="ch-badge bk-info">PEAK GUIDE</span></div>
+      <div class="cb" style="padding:10px 14px">
+        <div class="pk-row">${PEAK.map(p=>{const h=parseInt(p.h);const isNow=h===curH;return`<div class="pk-slot ${p.c}${isNow?' pk-now':''}"><div class="pk-h">${h>12?h-12+'PM':h+'AM'}</div><div class="pk-bar"><div class="pk-fill" style="height:${p.p}%"></div></div><div class="pk-lbl">${p.c==='pk-peak'?'Peak':p.c==='pk-high'?'High':p.c==='pk-mod'?'Mod':'Low'}${isNow?' â—€':''}</div></div>`}).join('')}</div>
+      </div>
+    </div>`);
+
+  // Traffic
+  pg.insertAdjacentHTML('beforeend',`
+    <div id="tr-sec"></div>
+    <div class="sh"><span class="sh-tag sh-tr">[ðŸš— TRAFFIC]</span><span class="sh-title">Mumbai Roads Â· Live Alerts</span><div class="sh-rule"></div><a href="https://x.com/MTPHereToHelp" target="_blank" style="font-family:var(--ff-m);font-size:.5rem;color:var(--muted);text-decoration:none">@MTPHereToHelp â†—</a></div>
+    <div class="card"><div class="cb"><ul class="alist">${(d.traffic_alerts||[]).map(a=>`<li class="ai s${a.sev}"><span class="ai-ico">${a.icon}</span><span class="ai-txt">${a.text}${a.route?` <em>â€” ${a.route}</em>`:''}</span></li>`).join('')}</ul></div></div>`);
+
+  // Local Trains
+  const ls=d.line_status||{};
+  pg.insertAdjacentHTML('beforeend',`
+    <div id="rail-sec"></div>
+    <div class="sh"><span class="sh-tag sh-rail">[ðŸš‚ LOCAL TRAINS]</span><span class="sh-title">CR Â· WR Â· Harbour Â· Trans-Harbour Status</span><div class="sh-rule"></div><a href="https://enquiry.indianrail.gov.in" target="_blank" style="font-family:var(--ff-m);font-size:.5rem;color:var(--muted);text-decoration:none">NTES enquiry â†—</a></div>
+    <div class="lstrip lstrip-4">
+      ${[['cr','CR','lt-cr'],['wr','WR','lt-wr'],['hr','HR','lt-hr'],['tr','TR','lt-tr']].map(([k,tag,cls])=>{const l=ls[k]||{status:'ok',summary:'â€”',delay_min:0};return`<div class="lsc"><div class="ls-tag ${cls}">${tag}</div><div class="ls-sig ${sCls(l.status)}"><div class="sdot"></div>${sLbl(l.status)}${l.delay_min>0?` (+${l.delay_min}m)`:''}</div><div class="ls-note">${l.summary}</div></div>`}).join('')}
+    </div>
+    <div class="card">
+      <div class="ch"><div class="ch-line" style="background:#81c784"></div><span class="ch-title">Train Alerts â€” CR Â· WR Â· Harbour Â· Trans-Harbour</span></div>
+      <div class="cb"><ul class="alist">${(d.train_alerts||[]).map(a=>`<li class="ai s${a.sev}"><span class="ai-ico">${a.icon}</span><span class="ai-txt">${a.text} <em>â€” ${a.line}</em></span></li>`).join('')}</ul></div>
+      ${(d.mega_blocks||[]).length?`<div style="padding:10px 14px;border-top:1px solid var(--border)"><div style="font-family:var(--ff-m);font-size:.54rem;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px">MEGA BLOCK STATUS</div>${(d.mega_blocks||[]).map(mb=>`<div class="mbk"><div class="mbk-title">${mb.title}</div><div class="mbk-meta">${mb.when} Â· ${mb.corridor}</div><div class="mbk-detail">${mb.detail}</div></div>`).join('')}</div>`:''}
+    </div>`);
+
+  // Metro
+  const ml=d.metro_lines||[];
+  pg.insertAdjacentHTML('beforeend',`
+    <div id="metro-sec"></div>
+    <div class="sh"><span class="sh-tag sh-metro">[ðŸš‡ METRO]</span><span class="sh-title">Mumbai Metro Lines Â· All Corridors</span><div class="sh-rule"></div><a href="https://mmrcl.com" target="_blank" style="font-family:var(--ff-m);font-size:.5rem;color:var(--muted);text-decoration:none">MMRCL â†—</a></div>
+    <div class="card">
+      <div class="cb" style="padding:0">
+        ${ml.map(m=>`<div style="display:flex;align-items:center;gap:11px;padding:9px 14px;border-bottom:1px solid rgba(255,255,255,.04)">
+          <div style="width:4px;height:36px;background:${m.color};border-radius:2px;flex-shrink:0"></div>
+          <div style="flex:1"><div style="font-family:var(--ff-h);font-size:.86rem;color:var(--white);letter-spacing:.04em">${m.name}</div><div style="font-size:.66rem;color:var(--muted);margin-top:2px">${m.note}</div></div>
+          <div style="text-align:right;flex-shrink:0"><div style="font-family:var(--ff-m);font-size:.52rem;color:var(--muted)">${m.freq}</div><div style="font-family:var(--ff-m);font-size:.56rem;font-weight:700;color:${m.status==='halt'?'var(--red)':m.status==='warn'?'var(--amber)':'var(--green)'}">${m.status==='halt'?'SUSPENDED':m.status==='warn'?'DELAYS':'âœ… NORMAL'}</div></div>
+        </div>`).join('')}
+      </div>
+      <div class="src-bar">
+        <a href="https://x.com/MumbaiMetro3" target="_blank" class="src-lnk"><span class="src-dot"></span>@MumbaiMetro3</a>
+        <a href="https://x.com/MMMOCL_Official" target="_blank" class="src-lnk"><span class="src-dot"></span>@MMMOCL_Official</a>
+        <a href="https://mmrcl.com" target="_blank" class="src-lnk"><span class="src-dot"></span>mmrcl.com</a>
+        <a href="https://mmrda.maharashtra.gov.in" target="_blank" class="src-lnk"><span class="src-dot"></span>MMRDA</a>
+      </div>
+    </div>`);
+
+  // Monorail
+  const mn=d.monorail||{status:'ok',summary:'Running normally.',first:'0600',last:'2300',freq:'8 min',route:'Chembur â†” Jacob Circle'};
+  pg.insertAdjacentHTML('beforeend',`
+    <div id="mono-sec"></div>
+    <div class="sh"><span class="sh-tag sh-mono">[ðŸš MONORAIL]</span><span class="sh-title">Mumbai Monorail Â· Chembur â†” Jacob Circle</span><div class="sh-rule"></div></div>
+    <div class="card">
+      <div class="ch"><div class="ch-line" style="background:var(--mono)"></div><span class="ch-title">Monorail Status</span>
+        <span class="ch-badge ${mn.status==='halt'?'bk-halt':mn.status==='warn'?'bk-warn':'bk-ok'}">${mn.status==='halt'?'ðŸ›‘ SUSPENDED':mn.status==='warn'?'âš ï¸ DELAYS':'âœ… NORMAL'}</span>
+      </div>
+      <div class="cb">
+        <div class="twin" style="gap:8px;margin-bottom:12px">
+          <div style="background:rgba(255,255,255,.025);border:1px solid var(--border);border-left:3px solid var(--mono);padding:10px 12px">
+            <div style="font-family:var(--ff-m);font-size:.5rem;color:var(--muted);letter-spacing:.12em;text-transform:uppercase;margin-bottom:5px">ROUTE</div>
+            <div style="font-size:.76rem;color:var(--text);line-height:1.5">${mn.route}</div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px">
+            <div style="background:rgba(255,255,255,.025);border:1px solid var(--border);padding:8px;text-align:center"><div style="font-family:var(--ff-m);font-size:.44rem;color:var(--muted)">FIRST</div><div style="font-family:var(--ff-h);font-size:1.2rem;color:var(--white)">${mn.first}</div></div>
+            <div style="background:rgba(255,255,255,.025);border:1px solid var(--border);padding:8px;text-align:center"><div style="font-family:var(--ff-m);font-size:.44rem;color:var(--muted)">LAST</div><div style="font-family:var(--ff-h);font-size:1.2rem;color:var(--white)">${mn.last}</div></div>
+            <div style="background:rgba(255,255,255,.025);border:1px solid var(--border);padding:8px;text-align:center"><div style="font-family:var(--ff-m);font-size:.44rem;color:var(--muted)">FREQ</div><div style="font-family:var(--ff-h);font-size:1.1rem;color:var(--sea)">${mn.freq}</div></div>
+          </div>
+        </div>
+        <div class="ai st"><span class="ai-ico">ðŸš</span><span class="ai-txt">${mn.summary}<br><em>8 Stations: Chembur Â· Bhakti Park Â· Wadala Depot Â· GTB Nagar Â· Mysore Colony Â· Bharat Petrol Pump Â· Antop Hill Â· Jacob Circle</em></span></div>
+        <div style="margin-top:10px;padding:9px 12px;background:rgba(0,180,204,.06);border:1px solid rgba(0,180,204,.2);border-radius:2px;font-size:.72rem;color:var(--text);line-height:1.55">
+          ðŸ’¡ <strong>Lower Parel tip:</strong> Alight Jacob Circle (Sant Gadge Maharaj Chowk) â†’ auto/cab via NM Joshi Marg to Lower Parel ~12 min â‚¹60â€“80. Good Chembur/Matunga commuter option.
+        </div>
+      </div>
+    </div>`);
+
+  // Navi Mumbai
+  const nm=d.navi_mumbai||{overall:'ok',road_note:'Palm Beach Rd clear.',nmmt_note:'NMMT buses on schedule.',alerts:[]};
+  pg.insertAdjacentHTML('beforeend',`
+    <div id="nm-sec"></div>
+    <div class="sh"><span class="sh-tag sh-nm">[ðŸ™ NAVI MUMBAI]</span><span class="sh-title">Roads Â· NMMT Â· Trans-Harbour Â· Commute to LP</span><div class="sh-rule"></div><a href="https://x.com/NMMConline" target="_blank" style="font-family:var(--ff-m);font-size:.5rem;color:var(--muted);text-decoration:none">@NMMConline â†—</a></div>
+    <div class="twin">
+      <div class="card">
+        <div class="ch"><div class="ch-line" style="background:var(--nm)"></div><span class="ch-title">Navi Mumbai Road Status</span></div>
+        <div class="cb">
+          <div style="background:rgba(0,116,168,.06);border:1px solid rgba(0,116,168,.2);border-left:3px solid var(--nm);padding:9px 12px;margin-bottom:10px;font-size:.74rem;color:var(--text);line-height:1.5">${nm.road_note}</div>
+          <ul class="alist">${(nm.alerts||[]).map(a=>`<li class="ai s${a.sev}"><span class="ai-ico">${a.icon}</span><span class="ai-txt">${a.text}</span></li>`).join('')}</ul>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ch"><div class="ch-line" style="background:var(--nm)"></div><span class="ch-title">NMMT Buses &amp; Routes to Mumbai</span></div>
+        <div class="cb">
+          <div class="ai sn" style="margin-bottom:8px"><span class="ai-ico">ðŸšŒ</span><span class="ai-txt">${nm.nmmt_note}</span></div>
+          <div class="rcard" style="margin-bottom:0">
+            <div class="rcard-head"><div class="rcard-label" style="color:var(--nm)">CR Trans-Harbour â†’ LP Route</div></div>
+            <div class="rcard-body">
+              <div class="rstep"><div class="rnum" style="background:var(--nm)">1</div><div><div class="rtext">Board <strong>Trans-Harbour</strong> at Vashi / Belapur / Ghansoli / Airoli</div><div class="rnote">Frequency: Every 10â€“15 min | 0500â€“2300</div></div></div>
+              <div class="rstep"><div class="rnum" style="background:var(--nm)">2</div><div><div class="rtext">Alight <strong>Thane</strong> â†’ change to CR Main Line fast train</div><div class="rnote">CR trains every 5 min during peak toward CSMT</div></div></div>
+              <div class="rstep"><div class="rnum" style="background:var(--nm)">3</div><div><div class="rtext">Alight at <strong>Curry Road</strong> (direct) or <strong>Dadar</strong> â†’ auto to Lower Parel</div></div></div>
+            </div>
+            <div class="rtime-bar">
+              <div class="tc tc-ok">â± 75â€“90 min from Belapur</div>
+              <div class="tc tc-bad">ðŸ”´ 105 min+ peak</div>
+            </div>
+          </div>
+          <div class="src-bar" style="padding:8px 0 0;border-top:none">
+            <a href="https://x.com/Navimumpolice" target="_blank" class="src-lnk"><span class="src-dot"></span>@Navimumpolice</a>
+            <a href="https://x.com/NMMConline" target="_blank" class="src-lnk"><span class="src-dot"></span>@NMMConline</a>
+            <a href="https://x.com/myBESTBus" target="_blank" class="src-lnk"><span class="src-dot"></span>@myBESTBus</a>
+          </div>
+        </div>
+      </div>
+    </div>`);
+
+  // Waterlogging
+  pg.insertAdjacentHTML('beforeend',`
+    <div id="fl-sec"></div>
+    <div class="sh"><span class="sh-tag sh-fl">[ðŸŒŠ WATERLOGGING]</span><span class="sh-title">Flood Hotspots Â· Mumbai &amp; Navi Mumbai</span><div class="sh-rule"></div><a href="https://dm.mcgm.gov.in" target="_blank" style="font-family:var(--ff-m);font-size:.5rem;color:var(--muted);text-decoration:none">MCGM Disaster â†—</a></div>
+    <div class="card">
+      <div class="cb"><div class="hsgrid">
+        ${(d.waterlogging||[]).map(w=>`<div class="hsc hsc-${w.risk==='high'?'r':w.risk==='med'?'a':'g'}">
+          <div class="hs-name">${w.name}</div>
+          <div class="hs-badges">
+            <span class="hs-b" style="color:${w.risk==='high'?'var(--red)':w.risk==='med'?'var(--amber)':'var(--green)'};border-color:currentColor">${w.risk==='high'?'HIGH RISK':w.risk==='med'?'MOD RISK':'LOW'}</span>
+            <span class="hs-b" style="color:var(--muted);border-color:var(--border)">${w.type}</span>
+            ${(w.lines||[]).map(l=>`<span class="hs-b" style="color:${l==='CR'?'var(--cr)':l==='WR'?'#4fc3f7':l==='HR'?'#81c784':l==='Mono'?'var(--mono)':'var(--amber)'};border-color:currentColor">${l}</span>`).join('')}
+          </div>
+          <div class="hs-note">${w.note}</div>
+        </div>`).join('')}
+      </div></div>
+      <div class="src-bar">
+        <a href="https://dm.mcgm.gov.in" target="_blank" class="src-lnk"><span class="src-dot"></span>MCGM Disaster</a>
+        <a href="https://x.com/mybmc" target="_blank" class="src-lnk"><span class="src-dot"></span>@mybmc</a>
+        <a href="https://x.com/MumbaiPolice" target="_blank" class="src-lnk"><span class="src-dot"></span>@MumbaiPolice</a>
+        <a href="https://x.com/Navimumpolice" target="_blank" class="src-lnk"><span class="src-dot"></span>@Navimumpolice</a>
+      </div>
+    </div>`);
+
+  // Road Works
+  pg.insertAdjacentHTML('beforeend',`
+    <div id="road-sec"></div>
+    <div class="sh"><span class="sh-tag sh-road">[ðŸš§ ROAD WORKS]</span><span class="sh-title">Under Construction Â· Active Disruptions</span><div class="sh-rule"></div></div>
+    <div class="card"><div class="cb"><ul class="wlist">
+      ${(d.road_works||[]).map(w=>`<li class="wi"><span class="wi-ico">ðŸš§</span><span class="wi-txt"><strong>${w.area}</strong><br>${w.detail}<br><em style="color:var(--muted)">${w.impact}</em></span><span class="wi-eta">${w.eta}</span></li>`).join('')}
+    </ul></div></div>`);
+
+  // Navigation Guidance
+  pg.insertAdjacentHTML('beforeend',`
+    <div class="sh"><span class="sh-tag sh-safe">[âœ… NAVIGATION]</span><span class="sh-title">Today's Best Routes Â· Lower Parel &amp; Curry Road</span><div class="sh-rule"></div></div>
+    <div class="card"><div class="cb"><div class="sfgrid">
+      ${(d.navigation_guidance||[]).map(g=>`<div class="sfcard"><div class="sfc-ico">${g.icon}</div><div><div class="sfc-title">${g.title}</div><div class="sfc-note">${g.note}</div></div></div>`).join('')}
+    </div></div></div>`);
+
+  // Social Feeds
+  pg.insertAdjacentHTML('beforeend',`
+    <div id="soc-sec"></div>
+    <div class="sh"><span class="sh-tag sh-soc">[ðŸ“¡ LIVE SOCIAL FEEDS]</span><span class="sh-title">Official Handles Â· Priority Order</span><div class="sh-rule"></div></div>
+    <div class="card">
+      <div class="cb">
+        <div style="font-family:var(--ff-m);font-size:.52rem;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px">ðŸ”´ CRITICAL PRIORITY</div>
+        <div class="sgrid" style="margin-bottom:12px">
+          ${(d.social_updates||[]).filter(s=>s.priority==='critical').map(s=>`<div class="scard" style="border-left-color:${s.color}">
+            <div class="sc-hdr"><a href="https://x.com/${s.handle.replace('@','')}" target="_blank" class="sc-hdl" style="color:${s.color}">${s.handle}</a><div class="sc-type">${s.type}</div></div>
+            <div class="sc-txt">${s.content}</div>
+            <div class="sc-time">${s.time}</div>
+          </div>`).join('')}
+        </div>
+        <div style="font-family:var(--ff-m);font-size:.52rem;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px">ðŸŸ  HIGH PRIORITY</div>
+        <div class="sgrid">
+          ${(d.social_updates||[]).filter(s=>s.priority==='high').map(s=>`<div class="scard" style="border-left-color:${s.color}">
+            <div class="sc-hdr"><a href="https://x.com/${s.handle.replace('@','')}" target="_blank" class="sc-hdl" style="color:${s.color}">${s.handle}</a><div class="sc-type">${s.type}</div></div>
+            <div class="sc-txt">${s.content}</div>
+            <div class="sc-time">${s.time}</div>
+          </div>`).join('')}
+        </div>
+      </div>
+      <div class="src-bar">
+        ${[['@MTPHereToHelp','#E8001D'],['@mybmc','#00B050'],['@Indiametdept','#4fc3f7'],['@Central_Railway','#C8111A'],['@drmmumbaicr','#C8111A'],['@WesternRly','#0D4F8C'],['@MumbaiMetro3','#00B4CC'],['@MMMOCL_Official','#7030A0'],['@RoadsOfMumbai','#FFD000'],['@MumbaiPolice','#0070C0'],['@Navimumpolice','#0074A8'],['@NMMConline','#0074A8'],['@myBESTBus','#FF8C00'],['@RailwaySeva','#81c784'],['@RailMinIndia','#81c784']].map(([h,c])=>`<a href="https://x.com/${h.slice(1)}" target="_blank" class="src-lnk" style="color:${c};border-color:${c}40">${h}</a>`).join('')}
+      </div>
+    </div>`);
+
+  // Safety
+  pg.insertAdjacentHTML('beforeend',`
+    <div class="sh"><span class="sh-tag sh-safe">[ðŸ›¡ SAFETY]</span><span class="sh-title">Commuter Safety Â· Monsoon Readiness</span><div class="sh-rule"></div></div>
+    <div class="card"><div class="cb"><div class="sfgrid">
+      ${(d.safety_tips||[]).map(t=>`<div class="sfcard"><div class="sfc-ico">${t.icon}</div><div><div class="sfc-title">${t.title}</div><div class="sfc-note">${t.note}</div></div></div>`).join('')}
+    </div></div></div>`);
+
+  // Mobile Apps
+  pg.insertAdjacentHTML('beforeend',`
+    <div class="sh"><span class="sh-tag sh-safe">[ðŸ“± BEST APPS]</span><span class="sh-title">Essential Commuter Apps Â· Mumbai</span><div class="sh-rule"></div></div>
+    <div class="card">
+      <div class="app-grid">
+        ${[['ðŸŒ¦','Mausam','IMD Weather','imd.gov.in','https://mausam.imd.gov.in'],['âš¡','Damini','Lightning Alerts','IITM Pune','https://play.google.com/store/apps/details?id=in.ernet.imd.damini'],['ðŸš‚','NTES','Train Status Live','Indian Rail','https://enquiry.indianrail.gov.in'],['ðŸŽ«','UTS','Local Train Tickets','CRIS / IR','https://play.google.com/store/apps/details?id=com.cris.utsmobile'],['ðŸ“‹','RailMadad','Train Complaints','Indian Rail','https://railmadad.indianrailways.gov.in'],['ðŸš‡','Mumbai Metro','Metro Lines 2A 7 9','MMMOCL','https://www.maharashtrametro.in'],['ðŸš‡','Maha Mumbai Metro','Metro &amp; MMRCL','MMRCL','https://mmrcl.com'],['ðŸšŒ','Chalo','Bus Tracking Live','Chalo','https://chaloapp.com'],['ðŸ—º','Google Maps','Traffic &amp; Routes','Google','https://maps.google.com'],['ðŸ†˜','112 India','Emergency Services','MHA','https://www.112.gov.in'],['ðŸš•','Uber / Ola','App Cab','','https://www.uber.com'],['ðŸ“','m-Indicator','Mumbai Local Guide','mIndicator','https://www.mindstix.com/mindicator']].map(([ico,name,desc,by,url])=>`<a href="${url}" target="_blank" class="app-card"><div class="app-ico">${ico}</div><div class="app-name">${name}</div><div class="app-desc">${desc}</div><div class="app-dl">${by} â†—</div></a>`).join('')}
+      </div>
+    </div>`);
+
+  // Journey Checker
+  pg.insertAdjacentHTML('beforeend',`
+    <div class="sh"><span class="sh-tag sh-lp">[ðŸ—º AI JOURNEY PLANNER]</span><span class="sh-title">Live Route Check to Lower Parel / Curry Road</span><div class="sh-rule"></div></div>
+    <div class="card">
+      <div class="cb">
+        <div class="jf">
+          <input id="jf-from" class="jf-in" placeholder="Your location / boarding station" />
+          <input id="jf-to" class="jf-in" placeholder="Destination (default: Lower Parel)" value="Lower Parel" />
+          <select id="jf-mode" class="jf-sel">
+            <option value="">Any mode</option>
+            <option value="WR local train">WR Local Train</option>
+            <option value="CR local train">CR Local Train</option>
+            <option value="Road / cab">By Road / Cab</option>
+            <option value="Metro">Metro</option>
+            <option value="Monorail">Monorail</option>
+            <option value="Train + Road">Train + Road combo</option>
+            <option value="NMMT bus">NMMT Bus (Navi Mumbai)</option>
+          </select>
+          <button class="jf-btn" id="jf-btn" onclick="checkJourney()">Get Route Advisory</button>
+        </div>
+        <div id="jr" class="jr"></div>
+      </div>
+    </div>`);
+
+  // Weekly Outlook
+  pg.insertAdjacentHTML('beforeend',`
+    <div id="wk-sec"></div>
+    <div class="sh"><span class="sh-tag sh-wk">[ðŸ“… WEEKLY OUTLOOK]</span><span class="sh-title">7-Day Weather Â· Traffic Â· Rail Advisory</span><div class="sh-rule"></div></div>
+    <div class="card">
+      <div class="cb" style="padding:0;overflow-x:auto">
+        <table class="wtbl">
+          <thead><tr><th>Day</th><th>Weather</th><th>Traffic</th><th>Trains</th><th>Risk</th><th>Advisory â€” LP/CR Focus</th></tr></thead>
+          <tbody>${(d.weekly_outlook||[]).map(r=>`<tr${r.today?' class="today"':''}>
+            <td><strong>${r.day}</strong>${r.today?` <span style="font-family:var(--ff-m);font-size:.44rem;color:var(--yellow);margin-left:4px">TODAY</span>`:''}</td>
+            <td>${r.wx}</td><td>${r.traffic}</td><td>${r.rail}</td>
+            <td>${rPip(r.risk)}</td><td>${r.advisory}</td>
+          </tr>`).join('')}</tbody>
+        </table>
+      </div>
+    </div>`);
+
+  // Footer
+  pg.insertAdjacentHTML('beforeend',`
+    <div class="pfoot">
+      <a class="pf-a" href="https://mausam.imd.gov.in/mumbai/" target="_blank"><span class="pf-dot"></span>IMD Mumbai</a>
+      <a class="pf-a" href="https://dm.mcgm.gov.in" target="_blank"><span class="pf-dot"></span>MCGM Disaster</a>
+      <a class="pf-a" href="https://x.com/MTPHereToHelp" target="_blank"><span class="pf-dot"></span>@MTPHereToHelp</a>
+      <a class="pf-a" href="https://x.com/mybmc" target="_blank"><span class="pf-dot"></span>@mybmc</a>
+      <a class="pf-a" href="https://cr.indianrailways.gov.in" target="_blank"><span class="pf-dot"></span>CR Railway</a>
+      <a class="pf-a" href="https://wr.indianrailways.gov.in" target="_blank"><span class="pf-dot"></span>WR Railway</a>
+      <a class="pf-a" href="https://enquiry.indianrail.gov.in" target="_blank"><span class="pf-dot"></span>NTES Enquiry</a>
+      <a class="pf-a" href="https://mmrcl.com" target="_blank"><span class="pf-dot"></span>MMRCL</a>
+      <a class="pf-a" href="https://mmrda.maharashtra.gov.in" target="_blank"><span class="pf-dot"></span>MMRDA</a>
+      <a class="pf-a" href="https://x.com/MumbaiPolice" target="_blank"><span class="pf-dot"></span>@MumbaiPolice</a>
+      <div class="pf-note">${d.source_note||'Verify via Railway Helpline 139 Â· MCGM Disaster 1916 Â· Traffic Police 103'} Â· Refreshed ${ts}</div>
+    </div>`);
+
+  // Update refresh tag
+  const lr=document.getElementById('last-ref');
+  if(lr){lr.textContent=`Refreshed: ${ts}`;lr.className='last-ref fresh';}
+}
+
+// â”€â”€ JOURNEY CHECKER â”€â”€
+async function checkJourney(){
+  const from=(document.getElementById('jf-from').value||'').trim();
+  const to=(document.getElementById('jf-to').value||'Lower Parel').trim();
+  const mode=document.getElementById('jf-mode').value;
+  if(!from){document.getElementById('jf-from').focus();return;}
+  const btn=document.getElementById('jf-btn');
+  const res=document.getElementById('jr');
+  const data=buildMumbaiRuleBasedAdvisory();
+  const risk=(data.weekly_outlook||[]).some(d=>d.risk==='high')?'Use Caution':((data.weather?.rain_pct||0)>50?'Use Caution':'Yes');
+  const recommended=mode||(((data.line_status?.cr?.status==='ok')||(data.line_status?.wr?.status==='ok'))?'Train / Metro':'Road with caution');
+  const avoid=(data.waterlogging||[]).filter(x=>x.risk==='high').slice(0,3).map(x=>x.name).join(', ')||'known waterlogging underpasses during heavy rain';
+  const ts=new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',hour12:true,timeZone:'Asia/Kolkata'});
+  btn.disabled=true;btn.textContent='Checking...';
+  res.className='jr show';
+  res.innerHTML=[
+    ['SAFE TO TRAVEL:',risk],
+    ['RECOMMENDED MODE:',recommended],
+    ['BEST ROUTE:',`From ${from} to ${to}: prefer operating rail/metro links where available; use road only after checking traffic police updates.`],
+    ['CURRENT CONDITIONS:',`${data.weather?.condition||'Weather status available'}; traffic and transport guidance generated locally at ${ts} IST.`],
+    ['AVOID:',avoid],
+    ['ETA:',risk==='Yes'?'Normal plus 15-20 minutes buffer':'Add at least 30-45 minutes and keep a backup route.'],
+    ['RAIN CONTINGENCY:','If heavy rain starts, delay departure, avoid underpasses, and verify IMD/BMC/rail/metro feeds.'],
+    ['SAFETY NOTE:','This is a rule-based local advisory. Verify official sources before travel during severe weather or emergency conditions.']
+  ].map(([lab,cont])=>`<p><strong style="color:var(--white)">${lab}</strong> ${cont}</p>`).join('');
+  btn.disabled=false;btn.textContent='Get Route Advisory';
+}
+
+// â”€â”€ REFRESH â”€â”€
+async function doRefresh(){
+  const btn=document.getElementById('rf-btn');
+  const lr=document.getElementById('last-ref');
+  btn.disabled=true;btn.classList.add('loading');
+  if(lr){lr.textContent='Refreshing...';lr.className='last-ref';}
+  try{
+    const data=await fetchLive();
+    render(data);
+  }finally{btn.disabled=false;btn.classList.remove('loading');}
+}
+
+// â”€â”€ INIT â”€â”€
+async function init(){
+  try{
+    const data=await fetchLive();
+    render(data);
+    setSp('Briefing ready â€” Mumbai Navigator loaded.');
+  }catch(e){console.warn('Mumbai advisory data failed',e);setSp('Live data unavailable — demo data could not be loaded.');}
+  setTimeout(()=>{const s=document.getElementById('splash');if(s){s.classList.add('out');setTimeout(()=>s.remove(),700);}},600);
+}
+document.addEventListener('DOMContentLoaded',init);
+</script>
+</body>
+</html>
+

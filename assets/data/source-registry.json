@@ -1,0 +1,182 @@
+{
+  "version": "1.0",
+  "verificationPolicy": "Only sources listed in this registry can be marked as official. AI output cannot create, verify, or promote an official source.",
+  "sources": [
+    {
+      "sourceId": "imd-mausam-national",
+      "sourceName": "India Meteorological Department / Mausam",
+      "city": "All",
+      "category": "weather",
+      "officialUrl": "https://mausam.imd.gov.in",
+      "socialHandle": "@Indiametdept",
+      "sourceType": "official_website",
+      "priority": "critical",
+      "verificationRequired": true
+    },
+    {
+      "sourceId": "mumbai-traffic-police",
+      "sourceName": "Mumbai Traffic Police",
+      "city": "Mumbai",
+      "category": "traffic",
+      "officialUrl": "https://trafficpolicemumbai.maharashtra.gov.in",
+      "socialHandle": "@MTPHereToHelp",
+      "sourceType": "official_social",
+      "priority": "critical",
+      "verificationRequired": true
+    },
+    {
+      "sourceId": "mumbai-bmc-mcgm-disaster",
+      "sourceName": "BMC / MCGM Disaster Management",
+      "city": "Mumbai",
+      "category": "civic_disaster",
+      "officialUrl": "https://dm.mcgm.gov.in",
+      "socialHandle": "@mybmc",
+      "sourceType": "official_website",
+      "priority": "critical",
+      "verificationRequired": true
+    },
+    {
+      "sourceId": "central-railway",
+      "sourceName": "Central Railway",
+      "city": "Mumbai",
+      "category": "rail",
+      "officialUrl": "https://cr.indianrailways.gov.in",
+      "socialHandle": "@Central_Railway",
+      "sourceType": "transport_operator",
+      "priority": "critical",
+      "verificationRequired": true
+    },
+    {
+      "sourceId": "western-railway",
+      "sourceName": "Western Railway",
+      "city": "Mumbai",
+      "category": "rail",
+      "officialUrl": "https://wr.indianrailways.gov.in",
+      "socialHandle": "@WesternRly",
+      "sourceType": "transport_operator",
+      "priority": "critical",
+      "verificationRequired": true
+    },
+    {
+      "sourceId": "mumbai-metro-mmrcl",
+      "sourceName": "Mumbai Metro Rail Corporation",
+      "city": "Mumbai",
+      "category": "metro_monorail",
+      "officialUrl": "https://mmrcl.com",
+      "socialHandle": "@MumbaiMetro3",
+      "sourceType": "transport_operator",
+      "priority": "high",
+      "verificationRequired": true
+    },
+    {
+      "sourceId": "mumbai-metro-mmmocl",
+      "sourceName": "Maha Mumbai Metro Operations Corporation",
+      "city": "Mumbai",
+      "category": "metro_monorail",
+      "officialUrl": "https://www.mmmocl.co.in",
+      "socialHandle": "@MMMOCL_Official",
+      "sourceType": "transport_operator",
+      "priority": "high",
+      "verificationRequired": true
+    },
+    {
+      "sourceId": "mumbai-monorail-mmrda",
+      "sourceName": "Mumbai Monorail / MMRDA",
+      "city": "Mumbai",
+      "category": "metro_monorail",
+      "officialUrl": "https://mmrda.maharashtra.gov.in",
+      "socialHandle": "",
+      "sourceType": "transport_operator",
+      "priority": "medium",
+      "verificationRequired": true
+    },
+    {
+      "sourceId": "navi-mumbai-police",
+      "sourceName": "Navi Mumbai Police",
+      "city": "Mumbai",
+      "category": "navi_mumbai",
+      "officialUrl": "https://navimumbaipolice.gov.in",
+      "socialHandle": "@Navimumpolice",
+      "sourceType": "official_social",
+      "priority": "high",
+      "verificationRequired": true
+    },
+    {
+      "sourceId": "nmmc",
+      "sourceName": "Navi Mumbai Municipal Corporation",
+      "city": "Mumbai",
+      "category": "navi_mumbai",
+      "officialUrl": "https://www.nmmc.gov.in",
+      "socialHandle": "@NMMConline",
+      "sourceType": "official_website",
+      "priority": "high",
+      "verificationRequired": true
+    },
+    {
+      "sourceId": "delhi-traffic-police",
+      "sourceName": "Delhi Traffic Police",
+      "city": "Delhi",
+      "category": "traffic",
+      "officialUrl": "https://traffic.delhipolice.gov.in",
+      "socialHandle": "@dtptraffic",
+      "sourceType": "official_website",
+      "priority": "critical",
+      "verificationRequired": true
+    },
+    {
+      "sourceId": "dmrc",
+      "sourceName": "Delhi Metro Rail Corporation",
+      "city": "Delhi",
+      "category": "transport",
+      "officialUrl": "https://www.delhimetrorail.com",
+      "socialHandle": "@OfficialDMRC",
+      "sourceType": "transport_operator",
+      "priority": "critical",
+      "verificationRequired": true
+    },
+    {
+      "sourceId": "ddma",
+      "sourceName": "Delhi Disaster Management Authority",
+      "city": "Delhi",
+      "category": "emergency",
+      "officialUrl": "https://ddma.delhi.gov.in",
+      "socialHandle": "",
+      "sourceType": "official_website",
+      "priority": "critical",
+      "verificationRequired": true
+    },
+    {
+      "sourceId": "bengaluru-traffic-police",
+      "sourceName": "Bengaluru Traffic Police",
+      "city": "Bengaluru",
+      "category": "traffic",
+      "officialUrl": "https://btp.gov.in",
+      "socialHandle": "@blrcitytraffic",
+      "sourceType": "official_website",
+      "priority": "critical",
+      "verificationRequired": true
+    },
+    {
+      "sourceId": "bbmp",
+      "sourceName": "Bruhat Bengaluru Mahanagara Palike",
+      "city": "Bengaluru",
+      "category": "civic_disaster",
+      "officialUrl": "https://bbmp.gov.in",
+      "socialHandle": "@BBMPCOMM",
+      "sourceType": "official_website",
+      "priority": "critical",
+      "verificationRequired": true
+    },
+    {
+      "sourceId": "namma-metro",
+      "sourceName": "Namma Metro / BMRCL",
+      "city": "Bengaluru",
+      "category": "transport",
+      "officialUrl": "https://english.bmrc.co.in",
+      "socialHandle": "@cpronammametro",
+      "sourceType": "transport_operator",
+      "priority": "critical",
+      "verificationRequired": true
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title desc">
+  <title id="title">Weather alert icon</title>
+  <desc id="desc">A cloud and alert symbol for weather awareness.</desc>
+  <path fill="#eef4f8" d="M22 48h27a11 11 0 0 0 1-22 17 17 0 0 0-32-4A13 13 0 0 0 22 48Z"/>
+  <path fill="#0d5f78" d="M20 51h29a14 14 0 0 0 4-27 20 20 0 0 0-38-5A16 16 0 0 0 20 51Zm0-6a10 10 0 0 1-2-20l2-1 1-2a14 14 0 0 1 27 4v3h3a8 8 0 0 1-2 16H20Z"/>
+  <path fill="#b76b00" d="M31 28h5v11h-5V28Zm0 15h5v5h-5v-5Z"/>
+</svg>

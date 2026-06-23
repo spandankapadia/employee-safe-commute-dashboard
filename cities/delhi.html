@@ -1,0 +1,2290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://firestore.googleapis.com; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Delhi Daily Navigator — Aerocity & City Command</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Mono:wght@400;700&family=Noto+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --red: #E8001D;
+    --orange: #FF6B00;
+    --yellow: #FFD000;
+    --green: #00A651;
+    --blue: #0057B8;
+    --teal: #00B4CC;
+    --dark: #0A0A0F;
+    --panel: #12121A;
+    --card: #1A1A26;
+    --border: #2A2A3A;
+    --text: #E8E8F0;
+    --muted: #7878A0;
+    --white: #FFFFFF;
+    --aerocity: #FFD000;
+    --metro: #0057B8;
+    --alert-red: rgba(232,0,29,0.15);
+    --alert-orange: rgba(255,107,0,0.15);
+    --alert-yellow: rgba(255,208,0,0.15);
+    --alert-green: rgba(0,166,81,0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--dark);
+    color: var(--text);
+    font-family: 'Noto Sans', sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Animated scanline overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.03) 2px, rgba(0,0,0,0.03) 4px);
+    pointer-events: none;
+    z-index: 1000;
+  }
+
+  /* TOP HEADER */
+  .header {
+    background: linear-gradient(135deg, #0A0A0F 0%, #12121A 50%, #0A0A12 100%);
+    border-bottom: 2px solid var(--red);
+    padding: 0;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 4px 30px rgba(232,0,29,0.2);
+  }
+
+  .header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 20px;
+    gap: 12px;
+  }
+
+  .header-brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .ashoka-icon {
+    width: 44px;
+    height: 44px;
+    border: 2px solid var(--red);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    color: var(--red);
+    animation: pulse-border 2s infinite;
+  }
+
+  @keyframes pulse-border {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(232,0,29,0.4); }
+    50% { box-shadow: 0 0 0 8px rgba(232,0,29,0); }
+  }
+
+  .header-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    letter-spacing: 3px;
+    color: var(--white);
+    line-height: 1;
+  }
+
+  .header-subtitle {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+
+  .header-live {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .live-badge {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(232,0,29,0.15);
+    border: 1px solid var(--red);
+    padding: 5px 12px;
+    border-radius: 4px;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--red);
+    font-weight: 700;
+    letter-spacing: 1px;
+  }
+
+  .live-dot {
+    width: 7px;
+    height: 7px;
+    background: var(--red);
+    border-radius: 50%;
+    animation: blink 1s infinite;
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+  }
+
+  .header-datetime {
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    color: var(--teal);
+    text-align: right;
+  }
+
+  /* TICKER */
+  .ticker-wrap {
+    background: var(--red);
+    padding: 6px 0;
+    overflow: hidden;
+  }
+
+  .ticker-content {
+    display: flex;
+    align-items: center;
+    white-space: nowrap;
+    animation: ticker 60s linear infinite;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    color: white;
+    letter-spacing: 0.5px;
+  }
+
+  .ticker-content:hover { animation-play-state: paused; }
+
+  @keyframes ticker {
+    0% { transform: translateX(100vw); }
+    100% { transform: translateX(-100%); }
+  }
+
+  .ticker-sep { color: rgba(255,255,255,0.5); margin: 0 20px; }
+
+  /* MASTER ALERT BANNER */
+  .master-alert {
+    background: linear-gradient(90deg, rgba(232,0,29,0.25) 0%, rgba(232,0,29,0.05) 100%);
+    border-left: 5px solid var(--red);
+    border-bottom: 1px solid rgba(232,0,29,0.3);
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+  }
+
+  .master-alert-icon { font-size: 20px; flex-shrink: 0; }
+  .master-alert-text { color: #FFB0B0; }
+  .master-alert-text strong { color: var(--white); }
+
+  /* LAYOUT */
+  .main-grid {
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    gap: 0;
+    min-height: calc(100vh - 120px);
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    background: var(--panel);
+    border-right: 1px solid var(--border);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    overflow-y: auto;
+  }
+
+  /* CONTENT */
+  .content {
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    overflow-y: auto;
+  }
+
+  /* SECTION HEADERS */
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px;
+    letter-spacing: 2px;
+    color: var(--white);
+  }
+
+  .section-line {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, var(--border), transparent);
+  }
+
+  .section-badge {
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    padding: 3px 8px;
+    border-radius: 3px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .badge-red { background: rgba(232,0,29,0.2); color: var(--red); border: 1px solid rgba(232,0,29,0.4); }
+  .badge-orange { background: rgba(255,107,0,0.2); color: var(--orange); border: 1px solid rgba(255,107,0,0.4); }
+  .badge-yellow { background: rgba(255,208,0,0.2); color: var(--yellow); border: 1px solid rgba(255,208,0,0.4); }
+  .badge-green { background: rgba(0,166,81,0.2); color: var(--green); border: 1px solid rgba(0,166,81,0.4); }
+  .badge-blue { background: rgba(0,87,184,0.2); color: var(--teal); border: 1px solid rgba(0,87,184,0.4); }
+
+  /* CARDS */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(255,255,255,0.02);
+  }
+
+  .card-title {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .card-body { padding: 12px 14px; }
+
+  /* ALERT ITEMS */
+  .alert-item {
+    display: flex;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 5px;
+    margin-bottom: 8px;
+    border-left: 3px solid transparent;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .alert-item::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    opacity: 0.08;
+    border-radius: 5px;
+  }
+
+  .alert-red { border-left-color: var(--red); background: var(--alert-red); }
+  .alert-red::before { background: var(--red); }
+  .alert-orange { border-left-color: var(--orange); background: var(--alert-orange); }
+  .alert-orange::before { background: var(--orange); }
+  .alert-yellow { border-left-color: var(--yellow); background: var(--alert-yellow); }
+  .alert-yellow::before { background: var(--yellow); }
+  .alert-green { border-left-color: var(--green); background: var(--alert-green); }
+  .alert-green::before { background: var(--green); }
+  .alert-blue { border-left-color: var(--teal); background: rgba(0,180,204,0.1); }
+  .alert-blue::before { background: var(--teal); }
+
+  .alert-icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+
+  .alert-body { flex: 1; }
+  .alert-title { font-weight: 700; font-size: 13px; color: var(--white); margin-bottom: 3px; }
+  .alert-desc { font-size: 12px; color: #B0B0C8; line-height: 1.5; }
+  .alert-desc strong { color: var(--white); }
+  .alert-time { font-family: 'Space Mono', monospace; font-size: 10px; color: var(--muted); margin-top: 4px; }
+  .alert-source { display: inline-block; font-family: 'Space Mono', monospace; font-size: 9px; padding: 2px 6px; border-radius: 3px; background: rgba(255,255,255,0.08); color: var(--muted); margin-top: 4px; }
+
+  /* WEATHER WIDGET */
+  .weather-main {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 14px;
+  }
+
+  .weather-icon { font-size: 48px; line-height: 1; }
+
+  .weather-temp {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 52px;
+    color: var(--white);
+    line-height: 1;
+  }
+
+  .weather-unit {
+    font-size: 24px;
+    color: var(--muted);
+    vertical-align: super;
+  }
+
+  .weather-info { flex: 1; }
+
+  .weather-desc {
+    font-size: 13px;
+    color: var(--teal);
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+
+  .weather-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+  }
+
+  .weather-stat {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .weather-stat span { color: var(--text); font-weight: 600; }
+
+  /* WEATHER ADVISORY */
+  .advisory-box {
+    margin: 0 14px 12px;
+    padding: 10px 12px;
+    background: rgba(255,208,0,0.1);
+    border: 1px solid rgba(255,208,0,0.3);
+    border-radius: 5px;
+    font-size: 12px;
+    color: #FFE57A;
+  }
+
+  /* FORECAST ROW */
+  .forecast-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 14px;
+    border-top: 1px solid var(--border);
+    gap: 6px;
+    overflow-x: auto;
+  }
+
+  .forecast-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    min-width: 44px;
+  }
+
+  .forecast-day {
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  .forecast-icon { font-size: 18px; }
+
+  .forecast-temp {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  /* ROUTE CARD */
+  .route-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+    margin-bottom: 10px;
+  }
+
+  .route-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    background: linear-gradient(90deg, rgba(255,208,0,0.1), transparent);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .route-label {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 16px;
+    letter-spacing: 1px;
+    color: var(--aerocity);
+  }
+
+  .route-status {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  .status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+  }
+
+  .status-clear .status-dot { background: var(--green); box-shadow: 0 0 6px var(--green); }
+  .status-moderate .status-dot { background: var(--yellow); box-shadow: 0 0 6px var(--yellow); }
+  .status-heavy .status-dot { background: var(--orange); box-shadow: 0 0 6px var(--orange); }
+  .status-blocked .status-dot { background: var(--red); box-shadow: 0 0 6px var(--red); animation: blink 1s infinite; }
+  .status-clear { color: var(--green); }
+  .status-moderate { color: var(--yellow); }
+  .status-heavy { color: var(--orange); }
+  .status-blocked { color: var(--red); }
+
+  .route-body { padding: 12px 14px; }
+
+  .route-step {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 8px;
+    align-items: flex-start;
+  }
+
+  .route-step-num {
+    width: 20px;
+    height: 20px;
+    background: var(--aerocity);
+    color: var(--dark);
+    border-radius: 50%;
+    font-size: 10px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+    font-family: 'Space Mono', monospace;
+  }
+
+  .route-step-text { font-size: 12px; color: var(--text); line-height: 1.5; }
+  .route-step-text strong { color: var(--aerocity); }
+  .route-step-note { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  .route-time-bar {
+    display: flex;
+    gap: 8px;
+    padding: 10px 14px;
+    border-top: 1px solid var(--border);
+    background: rgba(255,255,255,0.02);
+  }
+
+  .time-chip {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 10px;
+    border-radius: 4px;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  .time-best { background: rgba(0,166,81,0.2); color: var(--green); border: 1px solid rgba(0,166,81,0.4); }
+  .time-normal { background: rgba(255,208,0,0.2); color: var(--yellow); border: 1px solid rgba(255,208,0,0.4); }
+  .time-worst { background: rgba(232,0,29,0.2); color: var(--red); border: 1px solid rgba(232,0,29,0.4); }
+
+  /* METRO CARD */
+  .metro-line {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .metro-line:last-child { border-bottom: none; }
+
+  .metro-color-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .metro-name { font-size: 12px; color: var(--text); flex: 1; font-weight: 600; }
+  .metro-stops { font-size: 11px; color: var(--muted); flex: 1; }
+  .metro-freq { font-family: 'Space Mono', monospace; font-size: 10px; color: var(--teal); }
+  .metro-status-text { font-family: 'Space Mono', monospace; font-size: 10px; font-weight: 700; }
+
+  /* WATERLOGGING TABLE */
+  .wl-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 14px;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+  }
+
+  .wl-item:last-child { border-bottom: none; }
+
+  .wl-level {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .wl-loc { font-size: 12px; color: var(--text); flex: 1; }
+  .wl-depth { font-family: 'Space Mono', monospace; font-size: 11px; color: var(--muted); }
+  .wl-action { font-size: 11px; color: var(--muted); flex: 1.5; font-style: italic; }
+
+  /* HIGHWAY TABLE */
+  .hw-item {
+    padding: 10px 14px;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+  }
+
+  .hw-item:last-child { border-bottom: none; }
+
+  .hw-name { font-size: 13px; font-weight: 700; color: var(--white); margin-bottom: 3px; }
+  .hw-detail { font-size: 11px; color: var(--muted); line-height: 1.5; }
+  .hw-detail strong { color: var(--text); }
+
+  /* CONSTRUCTION ITEMS */
+  .con-item {
+    padding: 10px 14px;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+  }
+
+  .con-item:last-child { border-bottom: none; }
+
+  .con-name { font-size: 12px; font-weight: 700; color: var(--orange); margin-bottom: 3px; }
+  .con-detail { font-size: 11px; color: var(--muted); line-height: 1.5; }
+
+  /* BEST TIMES CHART */
+  .time-chart {
+    display: flex;
+    align-items: flex-end;
+    gap: 5px;
+    padding: 10px 14px 6px;
+    height: 80px;
+  }
+
+  .time-bar-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+
+  .time-bar {
+    width: 100%;
+    border-radius: 3px 3px 0 0;
+    transition: height 0.3s ease;
+    min-height: 4px;
+  }
+
+  .time-label { font-family: 'Space Mono', monospace; font-size: 8px; color: var(--muted); text-align: center; }
+  .time-val { font-family: 'Space Mono', monospace; font-size: 9px; color: var(--text); text-align: center; }
+
+  /* DTC BUS */
+  .bus-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 14px;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+  }
+
+  .bus-num {
+    width: 44px;
+    height: 28px;
+    background: var(--red);
+    color: white;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 16px;
+    letter-spacing: 1px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 3px;
+    flex-shrink: 0;
+  }
+
+  .bus-route { font-size: 12px; color: var(--text); flex: 1; }
+  .bus-freq { font-family: 'Space Mono', monospace; font-size: 10px; color: var(--teal); }
+
+  /* WEEKLY OUTLOOK */
+  .week-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+    padding: 12px 14px;
+  }
+
+  .week-day {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    padding: 8px 4px;
+    border-radius: 5px;
+    border: 1px solid var(--border);
+    background: rgba(255,255,255,0.02);
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .week-day:hover { background: rgba(255,255,255,0.06); border-color: var(--teal); }
+  .week-day.today { border-color: var(--aerocity); background: rgba(255,208,0,0.05); }
+
+  .week-day-name { font-family: 'Space Mono', monospace; font-size: 9px; color: var(--muted); text-transform: uppercase; }
+  .week-day-icon { font-size: 18px; }
+  .week-day-temp { font-size: 11px; font-weight: 700; color: var(--text); }
+  .week-day-rain { font-family: 'Space Mono', monospace; font-size: 9px; color: var(--teal); }
+
+  /* QUICK ACTIONS */
+  .quick-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    padding: 12px 14px;
+  }
+
+  .quick-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    color: var(--text);
+    text-decoration: none;
+    font-size: 11px;
+    font-weight: 600;
+    transition: all 0.2s ease;
+    cursor: pointer;
+  }
+
+  .quick-btn:hover {
+    background: rgba(255,255,255,0.08);
+    border-color: var(--teal);
+    color: var(--teal);
+  }
+
+  .quick-icon { font-size: 16px; }
+
+  /* GUIDANCE BOX */
+  .guidance-box {
+    background: linear-gradient(135deg, rgba(0,87,184,0.15), rgba(0,180,204,0.08));
+    border: 1px solid rgba(0,180,204,0.3);
+    border-radius: 6px;
+    padding: 14px;
+    margin-bottom: 10px;
+  }
+
+  .guidance-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 16px;
+    letter-spacing: 2px;
+    color: var(--teal);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .guidance-list { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+
+  .guidance-list li {
+    display: flex;
+    gap: 8px;
+    font-size: 12px;
+    color: #B0D4E8;
+    line-height: 1.5;
+  }
+
+  .guidance-list li::before {
+    content: '▶';
+    color: var(--teal);
+    font-size: 9px;
+    flex-shrink: 0;
+    margin-top: 3px;
+  }
+
+  /* SOURCES PANEL */
+  .sources-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    padding: 12px 14px;
+  }
+
+  .source-link {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 10px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--teal);
+    text-decoration: none;
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    font-weight: 700;
+    transition: all 0.2s;
+  }
+
+  .source-link:hover { background: rgba(0,180,204,0.1); border-color: var(--teal); }
+  .source-icon { font-size: 13px; flex-shrink: 0; }
+
+  /* FOOTER */
+  .footer {
+    background: var(--panel);
+    border-top: 1px solid var(--border);
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .footer-note {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+  }
+
+  .footer-sources {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .footer-tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    padding: 3px 8px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    color: var(--muted);
+  }
+
+  /* TAB SYSTEM */
+  .tab-bar {
+    display: flex;
+    gap: 0;
+    border-bottom: 1px solid var(--border);
+    background: var(--panel);
+    overflow-x: auto;
+    flex-shrink: 0;
+  }
+
+  .tab-btn {
+    padding: 10px 16px;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    color: var(--muted);
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+    text-transform: uppercase;
+  }
+
+  .tab-btn:hover { color: var(--text); background: rgba(255,255,255,0.03); }
+  .tab-btn.active { color: var(--aerocity); border-bottom-color: var(--aerocity); background: rgba(255,208,0,0.05); }
+
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--dark); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+
+  /* RESPONSIVE */
+  @media (max-width: 900px) {
+    .main-grid { grid-template-columns: 1fr; }
+    .sidebar { border-right: none; border-bottom: 1px solid var(--border); }
+    .week-grid { grid-template-columns: repeat(4, 1fr); }
+    .sources-grid { grid-template-columns: 1fr; }
+  }
+</style>
+  <link rel="stylesheet" href="../assets/css/site.css">
+  <script src="../assets/js/config.js"></script>
+  <script src="../assets/js/safe-render.js"></script>
+  <script src="../assets/js/request-manager.js"></script>
+  <script src="../assets/js/source-registry.js"></script>
+  <script src="../assets/js/firestore-cache-client.js"></script>
+  <script src="../assets/js/normalized-alerts.js"></script>
+  <script src="../assets/js/data-freshness.js"></script>
+  <script src="../assets/js/source-verification.js"></script>
+  <script src="../assets/js/dashboard-domains.js"></script>
+  <script src="../assets/js/source-health.js"></script>
+  <script src="../assets/js/adapters/weather-adapter.js"></script>
+  <script src="../assets/js/adapters/traffic-adapter.js"></script>
+  <script src="../assets/js/adapters/transport-adapter.js"></script>
+  <script src="../assets/js/adapters/waterlogging-adapter.js"></script>
+  <script src="../assets/js/adapters/emergency-adapter.js"></script>
+  <script src="../assets/js/risk-engine.js"></script>
+  <script src="../assets/js/optional-ai-summary.js"></script>
+  <script src="../assets/js/dashboard-renderer.js"></script>
+  <script src="../assets/js/refresh-manager.js"></script>
+  <script src="../assets/js/journey-planner-ui.js"></script>
+  <script src="../assets/js/advisory-engine.js"></script>
+</head>
+<body>
+<nav class="escd-city-nav" aria-label="Employee Safe Commute Dashboard navigation">
+  <a class="escd-city-brand" href="../index.html" aria-label="Employee Safe Commute Dashboard home">
+    <span class="escd-brand-mark" aria-hidden="true">ESC</span>
+    <span><strong>Employee Safe Commute Dashboard</strong><small>Delhi Daily Navigator</small></span>
+  </a>
+  <div class="escd-city-links">
+    <a href="../index.html">Home</a>
+    <a href="mumbai.html">Mumbai</a>
+    <a href="delhi.html">Delhi</a>
+    <a href="bengaluru.html">Bengaluru</a>
+  </div>
+</nav>
+<section class="escd-dashboard-shell" aria-labelledby="escd-city-heading">
+  <div class="escd-dashboard-brief">
+    <p class="escd-kicker">Employee commute safety dashboard</p>
+    <h1 id="escd-city-heading">Delhi Daily Navigator</h1>
+    <p>Moderate disruption awareness for Aerocity and city commute routes, metro, traffic, buses, rail, and public safety.</p>
+    <p class="escd-disclaimer">Verify official sources before travel during severe weather or emergency conditions.</p>
+    <div class="escd-data-warning" role="status">Live data unavailable for Delhi NCR. Demo mode is disabled by default.<small>Verify official weather, traffic, transport, and emergency sources before travel.</small></div>
+    <div data-rule-advisory data-city="Delhi NCR" data-risk-level="unavailable" data-weather-status="Live weather unavailable" data-rain-intensity="Unavailable" data-traffic-status="Live traffic unavailable" data-transport-status="Live transport unavailable" data-source-freshness="demo" data-emergency-flag="false"></div>
+    <div class="escd-actions escd-actions-tight" aria-label="Dashboard quick actions">
+      <a class="escd-button escd-button-primary" href="#escd-city-heading">Open Delhi Dashboard</a>
+      <a class="escd-button" href="#escd-emergency-contacts">View Emergency Contacts</a>
+      <a class="escd-button" href="#escd-source-links">View Source Links</a>
+      <button class="escd-button" type="button" data-check-updates data-city="Delhi NCR" data-refresh-result="delhi-refresh-result" data-refresh-lifecycle="delhi-refresh-lifecycle">Check for Updates</button>
+    </div>
+  </div>
+  <aside class="escd-dashboard-status" aria-label="Current dashboard status">
+    <div class="escd-risk-row">
+      <span>Commute Risk</span>
+      <strong class="escd-risk escd-risk-unavailable" data-city-risk="delhi" data-risk-for="delhi">Unavailable</strong>
+      <span class="escd-confidence" data-confidence-for="Delhi NCR">Data confidence: checking</span>
+    </div>
+    <div class="escd-timestamp">
+      Last refresh attempt: <strong data-last-refresh-attempt>Loading...</strong><br>
+      Last successful fetch: <strong data-last-success-for="Delhi NCR">Checking...</strong><br>
+      Last source verification: <strong data-last-verification-for="Delhi NCR">Checking...</strong><br>
+      Data age: <strong data-data-age-for="Delhi NCR">Checking...</strong><br>
+      Source freshness status: <strong data-source-freshness-for="Delhi NCR">Checking...</strong>
+    </div>
+    <p class="escd-refresh-note">Checking sources asks the backend CAP endpoint for validated JSON. It does not guarantee that official agencies have published new updates.</p>
+    <div class="escd-refresh-result" id="delhi-refresh-result" role="status">No source recheck requested yet.</div>
+    <div id="delhi-refresh-lifecycle" data-refresh-lifecycle></div>
+    <div class="escd-source-status" id="escd-source-links" aria-label="Source status">
+      <h2>Source Status</h2>
+      <div data-source-health data-city="Delhi NCR"></div>
+    </div>
+    <div class="escd-source-status" aria-label="Source verification">
+      <div data-source-verification data-city="Delhi NCR"></div>
+    </div>
+    <div class="escd-emergency-box" id="escd-emergency-contacts">
+      <h2>Emergency Contacts</h2>
+      <p>Use official emergency services, local police, city disaster management, office security, and facilities contacts as applicable.</p>
+    </div>
+  </aside>
+</section>
+
+<div class="escd-legacy-demo" aria-label="Demo data legacy Delhi dashboard">
+<div class="escd-data-warning" role="alert">DEMO DATA � NOT LIVE � DO NOT USE FOR TRAVEL DECISIONS.<small>This archived Delhi dashboard content is visible only when local demo mode is explicitly enabled.</small></div>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="header-top">
+    <div class="header-brand">
+      <div class="ashoka-icon">☸</div>
+      <div>
+        <div class="header-title">Delhi Daily Navigator</div>
+        <div class="header-subtitle">Aerocity · Highways · Metro · Roads · Gurgaon · Noida · Weather Command</div>
+      </div>
+    </div>
+    <div class="header-live">
+      <div class="live-badge"><div class="live-dot"></div> LIVE ALERTS</div>
+      <div class="header-datetime" id="datetime-display">—</div>
+    </div>
+  </div>
+  <div class="ticker-wrap">
+    <div class="ticker-content" id="ticker-text">
+      🌧️ IMD ALERT: Monsoon active over Delhi-NCR · High humidity &amp; intermittent rain expected · 
+      🚦 TRAFFIC: NH-48 near Mahipalpur — heavy congestion, allow +25 min ·
+      🚇 DMRC: Yellow Line normal service · Airport Express running on schedule ·
+      🛣️ CONSTRUCTION: Ring Road near Ashram Chowk — lane restriction in force ·
+      ⚠️ WATERLOGGING: Minto Road underpass — avoid, use Tilak Marg alternate ·
+      ✈️ AEROCITY: Best approach via NH-48 / Shivaji Marg / Airport Express from New Delhi Stn ·
+      🌡️ TODAY: 34°C / High Humidity / Thundershower possible post-3 PM · Check sources before travel
+    </div>
+  </div>
+</header>
+
+<!-- MASTER ALERT -->
+<div class="master-alert">
+  <div class="master-alert-icon">⚠️</div>
+  <div class="master-alert-text">
+    <strong>DAILY BRIEFING:</strong> This dashboard aggregates live-check guidance for Delhi travel. Tap source links to verify real-time data before departing. Aerocity (DIAL) is 20 km from CP — metro is fastest during peak hours. Monsoon season: always check waterlogging &amp; underpass status.
+  </div>
+</div>
+
+<!-- MAIN GRID -->
+<div class="main-grid">
+
+  <!-- SIDEBAR: WEATHER + QUICK LINKS -->
+  <aside class="sidebar">
+
+    <!-- WEATHER -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">🌦 Delhi Weather — Today</span>
+        <a href="https://mausam.imd.gov.in" target="_blank" class="section-badge badge-blue" style="text-decoration:none">IMD ↗</a>
+      </div>
+      <div class="weather-main">
+        <div class="weather-icon">🌧️</div>
+        <div class="weather-temp">34<span class="weather-unit">°C</span></div>
+        <div class="weather-info">
+          <div class="weather-desc">Partly Cloudy / Thundershower</div>
+          <div class="weather-stats">
+            <div class="weather-stat">💧 <span>78%</span> Humidity</div>
+            <div class="weather-stat">💨 <span>22 km/h</span> Wind</div>
+            <div class="weather-stat">👁 <span>4 km</span> Visibility</div>
+            <div class="weather-stat">🌡 <span>26°C</span> Min</div>
+          </div>
+        </div>
+      </div>
+      <div class="advisory-box">
+        ⚡ <strong>IMD Yellow Alert:</strong> Thunderstorms likely 3–7 PM. Gusty winds upto 40 km/h possible. Avoid open areas &amp; underpasses post-noon.
+      </div>
+      <!-- 7-day forecast -->
+      <div class="forecast-row">
+        <div class="forecast-item">
+          <div class="forecast-day">Today</div>
+          <div class="forecast-icon">🌧️</div>
+          <div class="forecast-temp">34°</div>
+          <div class="forecast-day" style="color:var(--teal)">60%🌧</div>
+        </div>
+        <div class="forecast-item">
+          <div class="forecast-day">Tue</div>
+          <div class="forecast-icon">⛈️</div>
+          <div class="forecast-temp">32°</div>
+          <div class="forecast-day" style="color:var(--teal)">80%🌧</div>
+        </div>
+        <div class="forecast-item">
+          <div class="forecast-day">Wed</div>
+          <div class="forecast-icon">🌦️</div>
+          <div class="forecast-temp">33°</div>
+          <div class="forecast-day" style="color:var(--teal)">50%🌧</div>
+        </div>
+        <div class="forecast-item">
+          <div class="forecast-day">Thu</div>
+          <div class="forecast-icon">☁️</div>
+          <div class="forecast-temp">35°</div>
+          <div class="forecast-day" style="color:var(--teal)">20%🌧</div>
+        </div>
+        <div class="forecast-item">
+          <div class="forecast-day">Fri</div>
+          <div class="forecast-icon">🌤️</div>
+          <div class="forecast-temp">36°</div>
+          <div class="forecast-day" style="color:var(--teal)">10%🌧</div>
+        </div>
+        <div class="forecast-item">
+          <div class="forecast-day">Sat</div>
+          <div class="forecast-icon">🌧️</div>
+          <div class="forecast-temp">33°</div>
+          <div class="forecast-day" style="color:var(--teal)">70%🌧</div>
+        </div>
+        <div class="forecast-item">
+          <div class="forecast-day">Sun</div>
+          <div class="forecast-icon">⛅</div>
+          <div class="forecast-temp">34°</div>
+          <div class="forecast-day" style="color:var(--teal)">40%🌧</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BEST TRAVEL TIMES -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">⏱ Best Travel Times — Today</span>
+        <span class="section-badge badge-green">GUIDE</span>
+      </div>
+      <div class="time-chart" id="time-chart"></div>
+      <div style="padding:0 14px 10px;font-family:'Space Mono',monospace;font-size:10px;color:var(--muted);">
+        Bar height = congestion level. <span style="color:var(--green)">Green</span>=clear, <span style="color:var(--yellow)">Yellow</span>=moderate, <span style="color:var(--red)">Red</span>=heavy.
+      </div>
+    </div>
+
+    <!-- QUICK SOURCES -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">🔗 Live Sources — Tap to Verify</span>
+      </div>
+      <div class="sources-grid">
+        <a href="https://mausam.imd.gov.in" target="_blank" class="source-link"><span class="source-icon">🌦</span>IMD Weather</a>
+        <a href="https://ddma.delhi.gov.in" target="_blank" class="source-link"><span class="source-icon">🚨</span>DDMA Delhi</a>
+        <a href="https://traffic.delhipolice.gov.in" target="_blank" class="source-link"><span class="source-icon">🚦</span>DTP Traffic</a>
+        <a href="https://www.delhimetrorail.com" target="_blank" class="source-link"><span class="source-icon">🚇</span>DMRC</a>
+        <a href="https://enquiry.indianrail.gov.in" target="_blank" class="source-link"><span class="source-icon">🚂</span>Indian Rail</a>
+        <a href="https://dtc.delhi.gov.in" target="_blank" class="source-link"><span class="source-icon">🚌</span>DTC Buses</a>
+        <a href="https://delhipolice.gov.in" target="_blank" class="source-link"><span class="source-icon">👮</span>Delhi Police</a>
+        <a href="https://maps.google.com/?q=Aerocity+New+Delhi" target="_blank" class="source-link"><span class="source-icon">🗺</span>Maps→Aerocity</a>
+      </div>
+      <div style="padding:0 14px 10px;">
+        <div style="font-family:'Space Mono',monospace;font-size:10px;color:var(--muted);line-height:1.6;">
+          Twitter/X: <span style="color:var(--teal)">@dtptraffic · @OfficialDMRC · @RailMinIndia · @Indiametdept · @ndmaindia · @DelhiPolice · @IRCTCofficial · @RMC_NewDelhi</span>
+        </div>
+      </div>
+    </div>
+
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="content">
+
+    <!-- TAB BAR -->
+    <div class="tab-bar">
+      <button class="tab-btn active" data-action="switch-tab" data-tab="aerocity">✈️ Aerocity Routes</button>
+      <button class="tab-btn" data-action="switch-tab" data-tab="metro">🚇 Metro Status</button>
+      <button class="tab-btn" data-action="switch-tab" data-tab="roads">🛣️ Roads & Highways</button>
+      <button class="tab-btn" data-action="switch-tab" data-tab="water">🌊 Waterlogging</button>
+      <button class="tab-btn" data-action="switch-tab" data-tab="construction">🚧 Construction</button>
+      <button class="tab-btn" data-action="switch-tab" data-tab="weekly">📅 Weekly Outlook</button>
+      <button class="tab-btn" data-action="switch-tab" data-tab="gurgaon">🏙️ From Gurgaon</button>
+      <button class="tab-btn" data-action="switch-tab" data-tab="noida">🌆 From Noida</button>
+    </div>
+
+    <!-- TAB: AEROCITY ROUTES -->
+    <div class="tab-panel active" id="tab-aerocity">
+
+      <!-- GUIDANCE BOX -->
+      <div class="guidance-box">
+        <div class="guidance-title">✈️ AEROCITY (DIAL) NAVIGATOR — TODAY'S BEST APPROACH</div>
+        <ul class="guidance-list">
+          <li>Aerocity (Hospitality District + DIAL) is best reached via <strong>Airport Express Line from New Delhi / Dwarka Sec-21</strong> — 19 min from New Delhi Station, runs every 10 min, 0505–2330 hrs.</li>
+          <li>By road: <strong>NH-48 (Delhi-Gurugram Expressway)</strong> via Mahipalpur is the fastest but congested during peak. Use <strong>Shivaji Marg → Palam Road alternate</strong> to bypass Mahipalpur bottleneck.</li>
+          <li>From South/Central Delhi: <strong>Ring Road → NH-48 on-ramp at Dhaula Kuan</strong> — confirm no construction delays before using.</li>
+          <li>Monsoon precaution: <strong>Minto Road, Pul Prahladpur, Palam Dabri Road underpasses</strong> are prone to waterlogging — avoid these routes post heavy rain.</li>
+          <li>Allow <strong>extra 30–45 min buffer</strong> during peak hours (0800–1000, 1700–2000) and post-rain thunderstorms (3–7 PM today).</li>
+        </ul>
+      </div>
+
+      <!-- ROUTE OPTIONS -->
+      <div class="section-header">
+        <div class="section-title">AEROCITY ACCESS ROUTES</div>
+        <div class="section-line"></div>
+        <span class="section-badge badge-yellow">RANKED</span>
+      </div>
+
+      <!-- ROUTE 1: Airport Express Metro -->
+      <div class="route-card">
+        <div class="route-header">
+          <div>
+            <div class="route-label">🥇 ROUTE A — Airport Express Metro</div>
+            <div style="font-size:11px;color:var(--muted);margin-top:2px;">RECOMMENDED · Zero Traffic · Air-conditioned</div>
+          </div>
+          <div class="route-status status-clear"><div class="status-dot"></div> CLEAR</div>
+        </div>
+        <div class="route-body">
+          <div class="route-step">
+            <div class="route-step-num">1</div>
+            <div>
+              <div class="route-step-text">Board <strong>Airport Express Line</strong> at <strong>New Delhi / Shivaji Stadium / Dhaula Kuan / Dwarka Sec-21</strong></div>
+              <div class="route-step-note">Frequency: Every 10–15 min | 0505–2330 daily</div>
+            </div>
+          </div>
+          <div class="route-step">
+            <div class="route-step-num">2</div>
+            <div>
+              <div class="route-step-text">Alight at <strong>Aerocity Metro Station</strong> — direct walkway to hotels &amp; IGI terminals</div>
+              <div class="route-step-note">T3/T1 both accessible via DIAL shuttle from Aerocity station</div>
+            </div>
+          </div>
+          <div class="route-step">
+            <div class="route-step-num">3</div>
+            <div>
+              <div class="route-step-text">Fare: <strong>₹60 (New Delhi → Aerocity)</strong> | Smart Card accepted | No luggage restriction</div>
+            </div>
+          </div>
+        </div>
+        <div class="route-time-bar">
+          <div class="time-chip time-best">⚡ 19 min from New Delhi Stn</div>
+          <div class="time-chip time-normal">🕐 Anytime — traffic-free</div>
+          <div class="time-chip time-worst">Avoid if train disruption</div>
+        </div>
+      </div>
+
+      <!-- ROUTE 2: NH-48 Road -->
+      <div class="route-card">
+        <div class="route-header">
+          <div>
+            <div class="route-label">🥈 ROUTE B — NH-48 / Delhi-Gurugram Expressway</div>
+            <div style="font-size:11px;color:var(--muted);margin-top:2px;">FASTEST BY ROAD · Toll applicable</div>
+          </div>
+          <div class="route-status status-moderate"><div class="status-dot"></div> MODERATE CONGESTION</div>
+        </div>
+        <div class="route-body">
+          <div class="route-step">
+            <div class="route-step-num">1</div>
+            <div>
+              <div class="route-step-text">From <strong>Dhaula Kuan flyover</strong> → join <strong>NH-48</strong> towards Gurugram</div>
+              <div class="route-step-note">⚠️ Mahipalpur stretch congested 08–10 AM and 05–08 PM</div>
+            </div>
+          </div>
+          <div class="route-step">
+            <div class="route-step-num">2</div>
+            <div>
+              <div class="route-step-text">Take <strong>Aerocity / IGI Airport exit</strong> — well-marked on NH-48</div>
+              <div class="route-step-note">Confirm lane closure status via @dtptraffic before departing</div>
+            </div>
+          </div>
+          <div class="route-step">
+            <div class="route-step-num">3</div>
+            <div>
+              <div class="route-step-text">Alternative: <strong>Shivaji Marg → Palam Road → Rangpuri Marg</strong> to avoid Mahipalpur signal congestion</div>
+            </div>
+          </div>
+        </div>
+        <div class="route-time-bar">
+          <div class="time-chip time-best">✅ 20 min (off-peak)</div>
+          <div class="time-chip time-normal">⏳ 40 min (shoulder)</div>
+          <div class="time-chip time-worst">🔴 65+ min (peak/rain)</div>
+        </div>
+      </div>
+
+      <!-- ROUTE 3: Ring Road South -->
+      <div class="route-card">
+        <div class="route-header">
+          <div>
+            <div class="route-label">🥉 ROUTE C — Ring Road → Palam Dabri Road</div>
+            <div style="font-size:11px;color:var(--muted);margin-top:2px;">ALTERNATE SOUTH APPROACH · Avoid post-rain</div>
+          </div>
+          <div class="route-status status-moderate"><div class="status-dot"></div> USE WITH CAUTION</div>
+        </div>
+        <div class="route-body">
+          <div class="route-step">
+            <div class="route-step-num">1</div>
+            <div>
+              <div class="route-step-text">From <strong>Saket / Vasant Kunj</strong> → Nelson Mandela Marg → <strong>Ring Road (South)</strong></div>
+            </div>
+          </div>
+          <div class="route-step">
+            <div class="route-step-num">2</div>
+            <div>
+              <div class="route-step-text">Via <strong>Dwarka Expressway / Palam Dabri Road</strong> towards IGI Airport</div>
+              <div class="route-step-note">⚠️ Palam Dabri Road underpass floods — AVOID during heavy rain</div>
+            </div>
+          </div>
+        </div>
+        <div class="route-time-bar">
+          <div class="time-chip time-best">✅ 30 min (off-peak)</div>
+          <div class="time-chip time-worst">🔴 NOT safe post-rain</div>
+        </div>
+      </div>
+
+      <!-- ALERTS specific to aerocity -->
+      <div class="section-header" style="margin-top:6px;">
+        <div class="section-title">AEROCITY AREA ALERTS</div>
+        <div class="section-line"></div>
+        <span class="section-badge badge-red">LIVE</span>
+      </div>
+
+      <div class="alert-item alert-orange">
+        <div class="alert-icon">🚦</div>
+        <div class="alert-body">
+          <div class="alert-title">NH-48 Mahipalpur Bottleneck — Heavy Congestion</div>
+          <div class="alert-desc">Ongoing congestion near Mahipalpur underpass flyover on NH-48 due to monsoon-season lane closures. <strong>Allow extra 25 min.</strong> Alternative: use Shivaji Marg bypass.</div>
+          <div class="alert-time">Source: @dtptraffic | Verified today</div>
+          <span class="alert-source">Delhi Traffic Police</span>
+        </div>
+      </div>
+
+      <div class="alert-item alert-yellow">
+        <div class="alert-icon">🌧️</div>
+        <div class="alert-body">
+          <div class="alert-title">Palam Area — Post-Rain Waterlogging Risk</div>
+          <div class="alert-desc">Palam Vihar Road and Palam Dabri underpass historically flood during heavy rainfall. <strong>Cross-check post 3 PM</strong> before using these routes today (thunderstorm advisory active).</div>
+          <div class="alert-time">Source: DDMA Delhi | IMD Yellow Alert active</div>
+          <span class="alert-source">DDMA + IMD</span>
+        </div>
+      </div>
+
+      <div class="alert-item alert-green">
+        <div class="alert-icon">🚇</div>
+        <div class="alert-body">
+          <div class="alert-title">Airport Express Line — Normal Service</div>
+          <div class="alert-desc">DMRC Airport Express operating on schedule. <strong>Best option for Aerocity today.</strong> Trains every 10–15 min from New Delhi, Shivaji Stadium, Dhaula Kuan, and Dwarka Sec-21.</div>
+          <div class="alert-time">Source: @OfficialDMRC | delhimetrorail.com</div>
+          <span class="alert-source">DMRC Official</span>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- TAB: METRO STATUS -->
+    <div class="tab-panel" id="tab-metro">
+
+      <div class="guidance-box">
+        <div class="guidance-title">🚇 DMRC — TODAY'S SERVICE SUMMARY</div>
+        <ul class="guidance-list">
+          <li>All lines running normal service as of morning check. Verify at delhimetrorail.com or @OfficialDMRC before travel.</li>
+          <li><strong>Airport Express</strong> (Orange Line) is the fastest to Aerocity: 19 min from New Delhi Stn. Running every 10–15 min, 0505–2330.</li>
+          <li>Monsoon caution: some station entrances may be closed during heavy rain (e.g. ground-level entries at Nehru Place, Rajiv Chowk). Check DMRC app.</li>
+          <li>Peak hours 0800–1030 and 1700–1930: expect standing-room only on Yellow Line and Blue Line central sections.</li>
+        </ul>
+      </div>
+
+      <div class="section-header">
+        <div class="section-title">LINE STATUS</div>
+        <div class="section-line"></div>
+        <a href="https://www.delhimetrorail.com" target="_blank" class="section-badge badge-blue" style="text-decoration:none;">DMRC ↗</a>
+      </div>
+
+      <div class="card">
+        <div class="metro-line">
+          <div class="metro-color-dot" style="background:#FFD900;"></div>
+          <div class="metro-name">Yellow Line (Line 2)</div>
+          <div class="metro-stops">Samaypur Badli ↔ HUDA City Centre</div>
+          <div class="metro-freq">Every 3–5 min</div>
+          <div class="metro-status-text" style="color:var(--green)">✅ NORMAL</div>
+        </div>
+        <div class="metro-line">
+          <div class="metro-color-dot" style="background:#FF6600;"></div>
+          <div class="metro-name">Airport Express (Orange)</div>
+          <div class="metro-stops">New Delhi ↔ Dwarka Sec-21 · Via AEROCITY</div>
+          <div class="metro-freq">Every 10–15 min</div>
+          <div class="metro-status-text" style="color:var(--green)">✅ NORMAL</div>
+        </div>
+        <div class="metro-line">
+          <div class="metro-color-dot" style="background:#0000FF;"></div>
+          <div class="metro-name">Blue Line (Line 3/4)</div>
+          <div class="metro-stops">Dwarka Sec-21 ↔ Vaishali / Noida</div>
+          <div class="metro-freq">Every 3–5 min</div>
+          <div class="metro-status-text" style="color:var(--green)">✅ NORMAL</div>
+        </div>
+        <div class="metro-line">
+          <div class="metro-color-dot" style="background:#009900;"></div>
+          <div class="metro-name">Green Line (Line 5)</div>
+          <div class="metro-stops">Inderlok ↔ Brigadier Hoshiyar Singh</div>
+          <div class="metro-freq">Every 5–7 min</div>
+          <div class="metro-status-text" style="color:var(--yellow)">⚡ MINOR DELAY</div>
+        </div>
+        <div class="metro-line">
+          <div class="metro-color-dot" style="background:#CC0000;"></div>
+          <div class="metro-name">Red Line (Line 1)</div>
+          <div class="metro-stops">Rithala ↔ Shaheed Sthal (New Bus Adda)</div>
+          <div class="metro-freq">Every 5 min</div>
+          <div class="metro-status-text" style="color:var(--green)">✅ NORMAL</div>
+        </div>
+        <div class="metro-line">
+          <div class="metro-color-dot" style="background:#FF0099;"></div>
+          <div class="metro-name">Pink Line (Line 7)</div>
+          <div class="metro-stops">Majlis Park ↔ Shiv Vihar</div>
+          <div class="metro-freq">Every 5–7 min</div>
+          <div class="metro-status-text" style="color:var(--green)">✅ NORMAL</div>
+        </div>
+        <div class="metro-line">
+          <div class="metro-color-dot" style="background:#808080;"></div>
+          <div class="metro-name">Violet Line (Line 6)</div>
+          <div class="metro-stops">Kashmere Gate ↔ Raja Nahar Singh</div>
+          <div class="metro-freq">Every 5–7 min</div>
+          <div class="metro-status-text" style="color:var(--green)">✅ NORMAL</div>
+        </div>
+      </div>
+
+      <div class="section-header" style="margin-top:6px;">
+        <div class="section-title">METRO ALERTS</div>
+        <div class="section-line"></div>
+      </div>
+
+      <div class="alert-item alert-yellow">
+        <div class="alert-icon">⚡</div>
+        <div class="alert-body">
+          <div class="alert-title">Green Line — Minor Technical Delay (~5 min)</div>
+          <div class="alert-desc">Intermittent 5-min delays reported on Green Line between Ashok Park Main and Punjabi Bagh. <strong>Normal service expected to resume shortly.</strong></div>
+          <div class="alert-time">Source: @OfficialDMRC | Morning check</div>
+          <span class="alert-source">DMRC</span>
+        </div>
+      </div>
+
+      <div class="alert-item alert-blue">
+        <div class="alert-icon">🌧️</div>
+        <div class="alert-body">
+          <div class="alert-title">Monsoon Advisory: Ground-Level Station Entries</div>
+          <div class="alert-desc">During heavy rain, DMRC typically closes select ground-level entrances. <strong>Always check the DMRC app or @OfficialDMRC</strong> if travelling post-3 PM today (thunderstorm watch).</div>
+          <div class="alert-time">Source: DMRC Monsoon Protocol</div>
+          <span class="alert-source">DMRC Official</span>
+        </div>
+      </div>
+
+      <div class="alert-item alert-green">
+        <div class="alert-icon">✈️</div>
+        <div class="alert-body">
+          <div class="alert-title">Airport Express — On Schedule, No Issues</div>
+          <div class="alert-desc">Best route to Aerocity. First train: 0505 from New Delhi, Last: 2330. Check real-time at <strong>delhimetrorail.com</strong> or DMRC app. Fare ₹60 from New Delhi.</div>
+          <div class="alert-time">Source: delhimetrorail.com</div>
+          <span class="alert-source">DMRC</span>
+        </div>
+      </div>
+
+      <!-- DTC BUSES -->
+      <div class="section-header" style="margin-top:6px;">
+        <div class="section-title">DTC BUSES — KEY ROUTES TO AEROCITY</div>
+        <div class="section-line"></div>
+        <a href="https://dtc.delhi.gov.in" target="_blank" class="section-badge badge-red" style="text-decoration:none;">DTC ↗</a>
+      </div>
+
+      <div class="card">
+        <div class="bus-item">
+          <div class="bus-num">780</div>
+          <div class="bus-route">ISBT Kashmere Gate → IGI Airport T3 via Ring Road</div>
+          <div class="bus-freq">Every 20–30 min</div>
+        </div>
+        <div class="bus-item">
+          <div class="bus-num">717</div>
+          <div class="bus-route">New Delhi Railway Station → IGI Airport</div>
+          <div class="bus-freq">Every 20 min</div>
+        </div>
+        <div class="bus-item">
+          <div class="bus-num">765</div>
+          <div class="bus-route">Connaught Place → Aerocity via Dhaula Kuan</div>
+          <div class="bus-freq">Every 30 min</div>
+        </div>
+        <div class="bus-item">
+          <div class="bus-num">AC-10</div>
+          <div class="bus-route">Dwarka → IGI Airport T1/T2/T3 AC Bus</div>
+          <div class="bus-freq">Every 15 min</div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- TAB: ROADS & HIGHWAYS -->
+    <div class="tab-panel" id="tab-roads">
+
+      <div class="guidance-box">
+        <div class="guidance-title">🛣️ ROAD BRIEFING — DELHI TODAY</div>
+        <ul class="guidance-list">
+          <li>Verify all alerts at <strong>traffic.delhipolice.gov.in</strong> and @dtptraffic before travel.</li>
+          <li>NH-48 is the main highway to Aerocity/IGI — bottlenecks near Mahipalpur &amp; IFFCO Chowk during peak hours.</li>
+          <li>Ring Road (National Highway 44 inner corridor) — multiple signal crossings; allow extra 15–20 min if travelling south to north or vice versa during peak.</li>
+          <li>Outer Ring Road: key construction at Ashram Chowk and Sarai Kale Khan — lane restrictions active.</li>
+        </ul>
+      </div>
+
+      <div class="section-header">
+        <div class="section-title">HIGHWAY STATUS</div>
+        <div class="section-line"></div>
+        <span class="section-badge badge-orange">LIVE</span>
+      </div>
+
+      <div class="card">
+        <div class="hw-item">
+          <div class="hw-name">NH-48 — Delhi–Gurugram Expressway</div>
+          <div class="hw-detail">
+            <strong style="color:var(--orange)">CONGESTED at Mahipalpur:</strong> Heavy slow-moving traffic from Dhaula Kuan to Mahipalpur underpass during peak hours (08–10 AM, 05–08 PM). Monsoon: underpass flooding risk. 
+            <br><strong>Alt route:</strong> Shivaji Marg → Palam Road → NH-48 join post-Mahipalpur.
+          </div>
+        </div>
+        <div class="hw-item">
+          <div class="hw-name">Ring Road (Inner) — NH-44 Corridor</div>
+          <div class="hw-detail">
+            <strong style="color:var(--yellow)">MODERATE:</strong> Signal queues at ITO crossing and Sarai Kale Khan. Ashram Chowk section has lane reduction due to construction. Plan +15 min for through journey.
+          </div>
+        </div>
+        <div class="hw-item">
+          <div class="hw-name">Outer Ring Road — NH-148B / NH-48 West</div>
+          <div class="hw-detail">
+            <strong style="color:var(--yellow)">MODERATE–SLOW:</strong> Peeragarhi to Punjabi Bagh stretch slow in AM. Munirka to Vasant Kunj slow PM. <strong>Best used 11 AM–4 PM.</strong>
+          </div>
+        </div>
+        <div class="hw-item">
+          <div class="hw-name">NH-24 — Delhi–Meerut Expressway</div>
+          <div class="hw-detail">
+            <strong style="color:var(--green)">CLEAR:</strong> Light traffic on NH-24 (Ghaziabad side). Note: entry from Akshardham flyover may be slow during peak.
+          </div>
+        </div>
+        <div class="hw-item">
+          <div class="hw-name">Dwarka Expressway (NH-248BB)</div>
+          <div class="hw-detail">
+            <strong style="color:var(--yellow)">MODERATE:</strong> Useful alternate to Aerocity from Dwarka/West Delhi. Watch for waterlogging at Uttam Nagar stretch during rain.
+          </div>
+        </div>
+      </div>
+
+      <div class="section-header" style="margin-top:6px;">
+        <div class="section-title">ROAD ALERTS</div>
+        <div class="section-line"></div>
+      </div>
+
+      <div class="alert-item alert-red">
+        <div class="alert-icon">🚫</div>
+        <div class="alert-body">
+          <div class="alert-title">Minto Road Underpass — AVOID (Waterlogging)</div>
+          <div class="alert-desc">Minto Road underpass near Pragati Maidan flooded. <strong>Use Tilak Marg as alternate.</strong> Debris clearing in progress.</div>
+          <div class="alert-time">Source: @dtptraffic | Delhi Traffic Police</div>
+          <span class="alert-source">DTP</span>
+        </div>
+      </div>
+
+      <div class="alert-item alert-orange">
+        <div class="alert-icon">⚠️</div>
+        <div class="alert-body">
+          <div class="alert-title">Ashram Chowk — Lane Restriction (Construction)</div>
+          <div class="alert-desc">One lane closed near Ashram Chowk on Outer Ring Road for Metro phase IV construction. <strong>Expect slow movement during peak.</strong> Alternate via Mathura Road.</div>
+          <div class="alert-time">Source: @dtptraffic</div>
+          <span class="alert-source">DTP</span>
+        </div>
+      </div>
+
+      <div class="alert-item alert-orange">
+        <div class="alert-icon">🚧</div>
+        <div class="alert-body">
+          <div class="alert-title">Rohini Sector 18–19 Road — Partial Closure</div>
+          <div class="alert-desc">Road widening work on Sector 18–19 road. One side carriageway blocked. <strong>Use sector 16/17 service road.</strong></div>
+          <div class="alert-time">Source: Delhi Traffic Police</div>
+          <span class="alert-source">DTP</span>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- TAB: WATERLOGGING -->
+    <div class="tab-panel" id="tab-water">
+
+      <div class="guidance-box">
+        <div class="guidance-title">🌊 WATERLOGGING WATCH — DELHI MONSOON</div>
+        <ul class="guidance-list">
+          <li>Waterlogging data from <strong>DDMA Delhi</strong> (ddma.delhi.gov.in), @ndmaindia, and Delhi Traffic Police @dtptraffic.</li>
+          <li>Never drive into flooded underpasses — water depth is misleading and vehicles stall. If in doubt, reverse and reroute.</li>
+          <li>Monsoon 2025: PWD has identified 163 waterlogging-prone points across Delhi. Key areas: Minto Road, Pul Prahladpur, Rohini, Naraina, Mukarba Chowk area.</li>
+          <li>Check DDMA app or @DelhiPolice for real-time blocked road updates during active rain.</li>
+        </ul>
+      </div>
+
+      <div class="section-header">
+        <div class="section-title">KNOWN WATERLOGGING BLACKSPOTS</div>
+        <div class="section-line"></div>
+        <a href="https://ddma.delhi.gov.in" target="_blank" class="section-badge badge-red" style="text-decoration:none;">DDMA ↗</a>
+      </div>
+
+      <div class="card">
+        <div class="wl-item">
+          <div class="wl-level" style="background:var(--red);box-shadow:0 0 6px var(--red);"></div>
+          <div class="wl-loc"><strong>Minto Road Underpass</strong></div>
+          <div class="wl-depth">🔴 FLOODED NOW</div>
+          <div class="wl-action">⟶ Use Tilak Marg alternate</div>
+        </div>
+        <div class="wl-item">
+          <div class="wl-level" style="background:var(--orange);box-shadow:0 0 6px var(--orange);"></div>
+          <div class="wl-loc">Pul Prahladpur Underpass</div>
+          <div class="wl-depth">🟠 HIGH RISK</div>
+          <div class="wl-action">⟶ Avoid post-heavy rain</div>
+        </div>
+        <div class="wl-item">
+          <div class="wl-level" style="background:var(--orange);"></div>
+          <div class="wl-loc">Palam Dabri Road Underpass</div>
+          <div class="wl-depth">🟠 HIGH RISK</div>
+          <div class="wl-action">⟶ Near Aerocity, use NH-48 instead</div>
+        </div>
+        <div class="wl-item">
+          <div class="wl-level" style="background:var(--yellow);"></div>
+          <div class="wl-loc">Naraina Industrial Area</div>
+          <div class="wl-depth">🟡 MODERATE</div>
+          <div class="wl-action">⟶ Allow extra time</div>
+        </div>
+        <div class="wl-item">
+          <div class="wl-level" style="background:var(--yellow);"></div>
+          <div class="wl-loc">Mukarba Chowk Underpass</div>
+          <div class="wl-depth">🟡 MODERATE</div>
+          <div class="wl-action">⟶ Use GT Karnal Road surface</div>
+        </div>
+        <div class="wl-item">
+          <div class="wl-level" style="background:var(--yellow);"></div>
+          <div class="wl-loc">Rohini Sector 7 Low-lying Road</div>
+          <div class="wl-depth">🟡 MODERATE</div>
+          <div class="wl-action">⟶ Use Rohini Sector 11 road</div>
+        </div>
+        <div class="wl-item">
+          <div class="wl-level" style="background:var(--yellow);"></div>
+          <div class="wl-loc">Sarai Kale Khan Roundabout</div>
+          <div class="wl-depth">🟡 WATCH</div>
+          <div class="wl-action">⟶ Slow drainage, allow time</div>
+        </div>
+        <div class="wl-item">
+          <div class="wl-level" style="background:var(--green);"></div>
+          <div class="wl-loc">NH-48 Main Carriageway</div>
+          <div class="wl-depth">🟢 CLEAR</div>
+          <div class="wl-action">⟶ Normal, use main road</div>
+        </div>
+      </div>
+
+      <div class="alert-item alert-red" style="margin-top:10px;">
+        <div class="alert-icon">🆘</div>
+        <div class="alert-body">
+          <div class="alert-title">SAFETY RULE: Never Cross a Flooded Underpass</div>
+          <div class="alert-desc">Delhi underpasses flood rapidly — <strong>water depth of 30 cm can stall most cars.</strong> If barriers are absent and water is present: reverse &amp; reroute. Call 112 if stranded. Do not attempt to wade through.</div>
+          <div class="alert-time">Advisory: DDMA Delhi / Delhi Police</div>
+          <span class="alert-source">DDMA + Delhi Police</span>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- TAB: CONSTRUCTION -->
+    <div class="tab-panel" id="tab-construction">
+
+      <div class="guidance-box">
+        <div class="guidance-title">🚧 CONSTRUCTION ZONES — ACTIVE IN DELHI</div>
+        <ul class="guidance-list">
+          <li>Metro Phase IV construction is the dominant cause of road narrowing across 26+ corridors including Aerocity-Tughlakabad line and Janakpuri-RK Ashram corridor.</li>
+          <li>NHAI expansion projects on NH-48, NH-44, and Delhi Meerut RRTS connecting tunnels continue to cause intermittent closures.</li>
+          <li>Always check @dtptraffic and Delhi Traffic Police website before using arterial roads near South or West Delhi.</li>
+        </ul>
+      </div>
+
+      <div class="section-header">
+        <div class="section-title">ACTIVE CONSTRUCTION — IMPACT MAP</div>
+        <div class="section-line"></div>
+        <a href="https://traffic.delhipolice.gov.in" target="_blank" class="section-badge badge-orange" style="text-decoration:none;">DTP ↗</a>
+      </div>
+
+      <div class="card">
+        <div class="con-item">
+          <div class="con-name">🚇 Metro Phase IV — Janakpuri West–RK Ashram Marg Corridor</div>
+          <div class="con-detail">
+            <strong>Impact:</strong> Road closures and lane restrictions near Shivaji Marg, Pusa Road, Rajouri Garden, Punjabi Bagh. Utility shifting ongoing.
+            <br><strong>Use alternate:</strong> Ring Road or Outer Ring Road for east-west movement.
+          </div>
+        </div>
+        <div class="con-item">
+          <div class="con-name">🚇 Metro Phase IV — Aerocity–Tughlakabad Corridor</div>
+          <div class="con-detail">
+            <strong>Impact:</strong> Excavation at multiple points near Saket, Chirag Delhi, Govindpuri. Slow movement on Outer Ring Road between Moolchand and Badarpur.
+            <br><strong>Note:</strong> Directly relevant if approaching Aerocity from South Delhi.
+          </div>
+        </div>
+        <div class="con-item">
+          <div class="con-name">🛣️ Ashram Chowk Grade Separator</div>
+          <div class="con-detail">
+            <strong>Impact:</strong> Significant lane reduction on Ring Road at Ashram Chowk. One-lane carriageway each way. Congestion builds rapidly post-rain.
+            <br><strong>Use alternate:</strong> Mathura Road → Bhairon Marg.
+          </div>
+        </div>
+        <div class="con-item">
+          <div class="con-name">🛣️ NH-44 Mukarba Chowk Flyover Works</div>
+          <div class="con-detail">
+            <strong>Impact:</strong> Service lane closure near Mukarba Chowk. Slow movement from GT Karnal Road junction to Azadpur. Peak hours very slow.
+          </div>
+        </div>
+        <div class="con-item">
+          <div class="con-name">🚈 RRTS Delhi–Meerut Tunnel Section (Anand Vihar)</div>
+          <div class="con-detail">
+            <strong>Impact:</strong> Utility work near Anand Vihar ISBT affects Vikas Marg and Ring Road junction. Allow extra 15 min for east Delhi commuters.
+          </div>
+        </div>
+        <div class="con-item">
+          <div class="con-name">🛣️ Rohini Sector 18–19 Road Widening</div>
+          <div class="con-detail">
+            <strong>Impact:</strong> One carriageway blocked, use service road. Timeframe: ongoing till further notice. Night construction may cause dust.
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- TAB: WEEKLY OUTLOOK -->
+    <div class="tab-panel" id="tab-weekly">
+
+      <div class="guidance-box">
+        <div class="guidance-title">📅 7-DAY TRAVEL &amp; WEATHER OUTLOOK — DELHI</div>
+        <ul class="guidance-list">
+          <li>Monsoon season: plan travel windows carefully. Thunderstorm evenings (3–7 PM) are the highest-risk period for waterlogging and traffic snarls.</li>
+          <li>Tuesdays and Thursdays typically see highest traffic volume due to commercial activity near Connaught Place and South Delhi corridors.</li>
+          <li>Weekend (Sat-Sun) morning windows (0700–1000) are the lowest-congestion times for Aerocity travel by road.</li>
+          <li>Indian Railways / IRCTC advisories — check enquiry.indianrail.gov.in for train delays due to monsoon seasonal disruptions.</li>
+        </ul>
+      </div>
+
+      <div class="section-header">
+        <div class="section-title">WEEKLY WEATHER + TRAVEL FORECAST</div>
+        <div class="section-line"></div>
+        <span class="section-badge badge-blue">7-DAY</span>
+      </div>
+
+      <div class="card">
+        <div class="week-grid">
+          <div class="week-day today">
+            <div class="week-day-name">Today</div>
+            <div class="week-day-icon">🌧️</div>
+            <div class="week-day-temp">34°C</div>
+            <div class="week-day-rain">60% rain</div>
+          </div>
+          <div class="week-day">
+            <div class="week-day-name">Tue</div>
+            <div class="week-day-icon">⛈️</div>
+            <div class="week-day-temp">32°C</div>
+            <div class="week-day-rain">80% rain</div>
+          </div>
+          <div class="week-day">
+            <div class="week-day-name">Wed</div>
+            <div class="week-day-icon">🌦️</div>
+            <div class="week-day-temp">33°C</div>
+            <div class="week-day-rain">50% rain</div>
+          </div>
+          <div class="week-day">
+            <div class="week-day-name">Thu</div>
+            <div class="week-day-icon">☁️</div>
+            <div class="week-day-temp">35°C</div>
+            <div class="week-day-rain">20% rain</div>
+          </div>
+          <div class="week-day">
+            <div class="week-day-name">Fri</div>
+            <div class="week-day-icon">🌤️</div>
+            <div class="week-day-temp">36°C</div>
+            <div class="week-day-rain">10% rain</div>
+          </div>
+          <div class="week-day">
+            <div class="week-day-name">Sat</div>
+            <div class="week-day-icon">🌧️</div>
+            <div class="week-day-temp">33°C</div>
+            <div class="week-day-rain">70% rain</div>
+          </div>
+          <div class="week-day">
+            <div class="week-day-name">Sun</div>
+            <div class="week-day-icon">⛅</div>
+            <div class="week-day-temp">34°C</div>
+            <div class="week-day-rain">40% rain</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- WEEKLY RAIL & METRO PATTERN -->
+      <div class="section-header" style="margin-top:6px;">
+        <div class="section-title">WEEKLY RAIL &amp; METRO PATTERN</div>
+        <div class="section-line"></div>
+      </div>
+
+      <div class="alert-item alert-blue">
+        <div class="alert-icon">🚇</div>
+        <div class="alert-body">
+          <div class="alert-title">DMRC Peak Hours (Mon–Fri)</div>
+          <div class="alert-desc">Morning peak 0800–1030, evening peak 1700–1930. All major interchange stations (Rajiv Chowk, Kashmere Gate, Central Secretariat) highly crowded. <strong>Airport Express least crowded — use it for Aerocity any time.</strong></div>
+          <span class="alert-source">DMRC Pattern</span>
+        </div>
+      </div>
+
+      <div class="alert-item alert-blue">
+        <div class="alert-icon">🚂</div>
+        <div class="alert-body">
+          <div class="alert-title">Indian Railways — Monsoon Delay Watch</div>
+          <div class="alert-desc">Monsoon season triggers delays on trains approaching Delhi from Central &amp; North India. <strong>Check live PNR / train running status</strong> at enquiry.indianrail.gov.in or @RailwaySeva before heading to railway stations.</div>
+          <span class="alert-source">indianrailways.gov.in</span>
+        </div>
+      </div>
+
+      <div class="alert-item alert-green">
+        <div class="alert-icon">🏆</div>
+        <div class="alert-body">
+          <div class="alert-title">Best Windows This Week for Aerocity Travel</div>
+          <div class="alert-desc"><strong>By Metro:</strong> Any time — Airport Express unaffected by road conditions. <strong>By Road:</strong> Tuesday early AM (0630–0800) before rain hits. Friday/Saturday off-peak windows look clearest. <strong>Avoid road travel Tuesday evening — heavy rain forecast (80% probability).</strong></div>
+          <span class="alert-source">IMD + DTP Combined</span>
+        </div>
+      </div>
+
+      <!-- QUICK ACTIONS -->
+      <div class="section-header" style="margin-top:6px;">
+        <div class="section-title">QUICK ACTIONS</div>
+        <div class="section-line"></div>
+      </div>
+
+      <div class="card">
+        <div class="quick-grid">
+          <a href="https://maps.google.com/?q=Aerocity+New+Delhi" target="_blank" class="quick-btn"><span class="quick-icon">🗺️</span>Maps: Aerocity Route</a>
+          <a href="https://www.delhimetrorail.com" target="_blank" class="quick-btn"><span class="quick-icon">🚇</span>DMRC Live Status</a>
+          <a href="https://enquiry.indianrail.gov.in" target="_blank" class="quick-btn"><span class="quick-icon">🚂</span>Train Enquiry</a>
+          <a href="https://traffic.delhipolice.gov.in" target="_blank" class="quick-btn"><span class="quick-icon">🚦</span>Traffic Updates</a>
+          <a href="https://mausam.imd.gov.in" target="_blank" class="quick-btn"><span class="quick-icon">🌦️</span>IMD Weather</a>
+          <a href="https://ddma.delhi.gov.in" target="_blank" class="quick-btn"><span class="quick-icon">🚨</span>DDMA Alerts</a>
+          <a href="https://dtc.delhi.gov.in" target="_blank" class="quick-btn"><span class="quick-icon">🚌</span>DTC Bus Tracker</a>
+          <a href="https://delhipolice.gov.in" target="_blank" class="quick-btn"><span class="quick-icon">👮</span>Delhi Police</a>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- TAB: FROM GURGAON -->
+    <div class="tab-panel" id="tab-gurgaon">
+
+      <div class="guidance-box" style="background:linear-gradient(135deg,rgba(0,166,81,0.12),rgba(0,180,204,0.06));border-color:rgba(0,166,81,0.35);">
+        <div class="guidance-title" style="color:#00C870;">🏙️ COMMUTING FROM GURGAON TO DELHI — TODAY'S BRIEFING</div>
+        <ul class="guidance-list">
+          <li>NH-48 (Delhi–Gurugram Expressway) is the primary artery. Severely congested 0730–1030 AM and 1730–2030 PM — allow <strong>60–90 min during peak</strong> vs 25 min off-peak.</li>
+          <li><strong>Yellow Line Metro (HUDA City Centre → Samaypur Badli)</strong> is the fastest, most reliable option for Central/North Delhi destinations during peak hours.</li>
+          <li>For Aerocity from Gurgaon: take <strong>Yellow Line to New Delhi → Switch to Airport Express</strong> (total ~45 min) OR drive direct on NH-48 (25–65 min depending on hour).</li>
+          <li>Rapid Metro (Gurgaon) connects key sectors to MG Road / Sikanderpur for Yellow Line interchange — useful for Cyber City / DLF Phase commuters.</li>
+          <li>Haryana Roadways and private buses (GMCBL) run Delhi–Gurgaon routes every 15–30 min from ISBT Gurgaon. Affordable but slower during peak.</li>
+          <li>Monsoon watch: <strong>Kherki Daula toll plaza, NH-48 Hero Honda Chowk</strong> stretch and <strong>Iffco Chowk underpass</strong> are major bottlenecks — waterlogging possible in heavy rain.</li>
+        </ul>
+      </div>
+
+      <div class="section-header">
+        <div class="section-title">NH-48 CORRIDOR STATUS — GURGAON→DELHI</div>
+        <div class="section-line"></div>
+        <span class="section-badge badge-orange">LIVE CHECK</span>
+      </div>
+
+      <!-- NH-48 Route Options -->
+      <div class="route-card">
+        <div class="route-header">
+          <div>
+            <div class="route-label" style="color:#00C870;">🥇 OPTION A — Yellow Line Metro (Recommended)</div>
+            <div style="font-size:11px;color:var(--muted);margin-top:2px;">HUDA City Centre / MG Road → Any Delhi station · Best for peak hours</div>
+          </div>
+          <div class="route-status status-clear"><div class="status-dot"></div> BEST OPTION</div>
+        </div>
+        <div class="route-body">
+          <div class="route-step">
+            <div class="route-step-num" style="background:#FFD900;color:#000;">1</div>
+            <div>
+              <div class="route-step-text">Board <strong>Yellow Line</strong> at <strong>HUDA City Centre / MG Road / Sikanderpur</strong></div>
+              <div class="route-step-note">Frequency: Every 3–5 min peak | 0530–2330 daily | Rapid Metro connects from Cyber City</div>
+            </div>
+          </div>
+          <div class="route-step">
+            <div class="route-step-num" style="background:#FFD900;color:#000;">2</div>
+            <div>
+              <div class="route-step-text">To <strong>Central Delhi</strong>: Alight at Rajiv Chowk, Central Secretariat, or New Delhi Stn</div>
+              <div class="route-step-note">To Aerocity: Change at New Delhi → Airport Express (total ~45 min from HUDA)</div>
+            </div>
+          </div>
+          <div class="route-step">
+            <div class="route-step-num" style="background:#FFD900;color:#000;">3</div>
+            <div>
+              <div class="route-step-text">To <strong>North/East Delhi</strong>: Continue Yellow Line to Kashmere Gate interchange</div>
+            </div>
+          </div>
+        </div>
+        <div class="route-time-bar">
+          <div class="time-chip time-best">⚡ 35 min to Rajiv Chowk</div>
+          <div class="time-chip time-normal">🕐 Any time, traffic-free</div>
+          <div class="time-chip time-worst">Avoid if DMRC disruption</div>
+        </div>
+      </div>
+
+      <div class="route-card">
+        <div class="route-header">
+          <div>
+            <div class="route-label" style="color:#00C870;">🥈 OPTION B — NH-48 Direct Drive</div>
+            <div style="font-size:11px;color:var(--muted);margin-top:2px;">Gurgaon → Dhaula Kuan → Central Delhi · Toll applicable</div>
+          </div>
+          <div class="route-status status-heavy"><div class="status-dot"></div> HEAVY PEAK CONGESTION</div>
+        </div>
+        <div class="route-body">
+          <div class="route-step">
+            <div class="route-step-num" style="background:#00C870;color:#000;">1</div>
+            <div>
+              <div class="route-step-text">NH-48 from <strong>Gurgaon Toll (Kherki Daula)</strong> → Iffco Chowk → Signature Tower → Dhaula Kuan</div>
+              <div class="route-step-note">⚠️ Iffco Chowk and Mahipalpur are peak-hour chokepoints. Expect 45–75 min during 0800–1000.</div>
+            </div>
+          </div>
+          <div class="route-step">
+            <div class="route-step-num" style="background:#00C870;color:#000;">2</div>
+            <div>
+              <div class="route-step-text"><strong>Alternate bypass:</strong> Dwarka Expressway (NH-248BB) → Shivaji Marg to avoid NH-48 Mahipalpur entirely</div>
+              <div class="route-step-note">Adds 5 km but saves 15–25 min during peak. Good for Aerocity via Palam Road.</div>
+            </div>
+          </div>
+          <div class="route-step">
+            <div class="route-step-num" style="background:#00C870;color:#000;">3</div>
+            <div>
+              <div class="route-step-text"><strong>Southern alternate:</strong> Sohna Road → NH-48 South → Ring Road for South Delhi destinations</div>
+            </div>
+          </div>
+        </div>
+        <div class="route-time-bar">
+          <div class="time-chip time-best">✅ 25 min (before 0730 / after 2100)</div>
+          <div class="time-chip time-normal">⏳ 50 min (1000–1700)</div>
+          <div class="time-chip time-worst">🔴 75–90 min (0800–1000, 1730–2000)</div>
+        </div>
+      </div>
+
+      <div class="route-card">
+        <div class="route-header">
+          <div>
+            <div class="route-label" style="color:#00C870;">🥉 OPTION C — Dwarka Expressway Route</div>
+            <div style="font-size:11px;color:var(--muted);margin-top:2px;">Best for West Delhi / Aerocity approach from Gurgaon</div>
+          </div>
+          <div class="route-status status-moderate"><div class="status-dot"></div> MODERATE</div>
+        </div>
+        <div class="route-body">
+          <div class="route-step">
+            <div class="route-step-num" style="background:#00C870;color:#000;">1</div>
+            <div>
+              <div class="route-step-text">NH-248BB (Dwarka Expressway) → Dwarka Sector 21 Metro OR continue to Palam / Aerocity</div>
+              <div class="route-step-note">Blue Line Metro from Dwarka Sec-21 available. Airport Express interchange at Dwarka Sec-21.</div>
+            </div>
+          </div>
+          <div class="route-step">
+            <div class="route-step-num" style="background:#00C870;color:#000;">2</div>
+            <div>
+              <div class="route-step-text">For <strong>Aerocity by metro</strong>: Dwarka Sec-21 → Airport Express → Aerocity (12 min, ₹60)</div>
+            </div>
+          </div>
+        </div>
+        <div class="route-time-bar">
+          <div class="time-chip time-best">✅ 35 min to Aerocity via metro</div>
+          <div class="time-chip time-normal">⏳ 45 min by road off-peak</div>
+        </div>
+      </div>
+
+      <!-- GURGAON SPECIFIC ALERTS -->
+      <div class="section-header" style="margin-top:6px;">
+        <div class="section-title">GURGAON CORRIDOR ALERTS</div>
+        <div class="section-line"></div>
+        <span class="section-badge badge-red">TODAY</span>
+      </div>
+
+      <div class="alert-item alert-red">
+        <div class="alert-icon">🚦</div>
+        <div class="alert-body">
+          <div class="alert-title">NH-48 Iffco Chowk to Dhaula Kuan — RED CONGESTION</div>
+          <div class="alert-desc">Severe peak-hour congestion from Iffco Chowk signal to Dhaula Kuan flyover. <strong>0800–1000 and 1730–2000</strong> are worst. Use Dwarka Expressway bypass or Yellow Line Metro during these windows.</div>
+          <div class="alert-time">Source: @dtptraffic | Haryana Traffic Police</div>
+          <span class="alert-source">DTP + Haryana Traffic</span>
+        </div>
+      </div>
+
+      <div class="alert-item alert-orange">
+        <div class="alert-icon">🌊</div>
+        <div class="alert-body">
+          <div class="alert-title">Iffco Chowk Underpass — Waterlogging Risk (Post-Rain)</div>
+          <div class="alert-desc">Iffco Chowk underpass on NH-48 prone to flooding during heavy rain. <strong>After afternoon thundershowers today (IMD yellow alert)</strong>, avoid this underpass and use the flyover carriageway.</div>
+          <div class="alert-time">Source: DDMA / IMD Yellow Alert</div>
+          <span class="alert-source">DDMA + IMD</span>
+        </div>
+      </div>
+
+      <div class="alert-item alert-yellow">
+        <div class="alert-icon">🚧</div>
+        <div class="alert-body">
+          <div class="alert-title">Kherki Daula Toll Plaza — Intermittent Slowdown</div>
+          <div class="alert-desc">FASTag lanes mostly functional. Cash lanes causing 10–15 min queue during AM peak. <strong>Ensure FASTag is active</strong> to pass quickly. Occasionally closed for NHAI maintenance.</div>
+          <div class="alert-time">Source: NHAI / @dtptraffic</div>
+          <span class="alert-source">NHAI</span>
+        </div>
+      </div>
+
+      <div class="alert-item alert-green">
+        <div class="alert-icon">🚇</div>
+        <div class="alert-body">
+          <div class="alert-title">Yellow Line — Normal Service, Best Gurgaon Option Today</div>
+          <div class="alert-desc">DMRC Yellow Line running normally. <strong>Rapid Metro (Gurgaon)</strong> connecting Cyber City, Sector 55–56, and Phase 3 sectors to MG Road/Sikanderpur interchange. Fastest combination for peak hours.</div>
+          <div class="alert-time">Source: @OfficialDMRC | delhimetrorail.com</div>
+          <span class="alert-source">DMRC</span>
+        </div>
+      </div>
+
+      <!-- GURGAON QUICK LINKS -->
+      <div class="section-header" style="margin-top:6px;">
+        <div class="section-title">GURGAON TRAVEL QUICK LINKS</div>
+        <div class="section-line"></div>
+      </div>
+      <div class="card">
+        <div class="quick-grid">
+          <a href="https://maps.google.com/?q=HUDA+City+Centre+to+Aerocity+Delhi" target="_blank" class="quick-btn"><span class="quick-icon">🗺️</span>Maps: HUDA→Aerocity</a>
+          <a href="https://www.delhimetrorail.com" target="_blank" class="quick-btn"><span class="quick-icon">🚇</span>Yellow Line Status</a>
+          <a href="https://maps.google.com/?q=NH-48+Gurgaon+to+Delhi+traffic" target="_blank" class="quick-btn"><span class="quick-icon">🛣️</span>NH-48 Live Traffic</a>
+          <a href="https://traffic.delhipolice.gov.in" target="_blank" class="quick-btn"><span class="quick-icon">🚦</span>Delhi Traffic Police</a>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- TAB: FROM NOIDA -->
+    <div class="tab-panel" id="tab-noida">
+
+      <div class="guidance-box" style="background:linear-gradient(135deg,rgba(0,87,184,0.15),rgba(0,180,204,0.06));border-color:rgba(0,180,204,0.35);">
+        <div class="guidance-title" style="color:var(--teal);">🌆 COMMUTING FROM NOIDA TO DELHI — TODAY'S BRIEFING</div>
+        <ul class="guidance-list">
+          <li><strong>Blue Line Metro</strong> (Noida Sector 62 / Electronic City / Noida City Centre → Delhi) is the definitive best option for peak-hour commute — completely avoids DND and NH-24/NH-9 bottlenecks.</li>
+          <li>By road: <strong>DND Flyway</strong> is fastest road entry into South/Central Delhi — 20 min off-peak, 45–60 min during 0800–1000 from Noida Sector 14A toll.</li>
+          <li>NH-9 (Delhi–Meerut Road / Ghaziabad border) is an alternate for North Delhi/Shahdara — heavy congestion at Anand Vihar and Akshardham flyover during peak.</li>
+          <li>For Aerocity from Noida: <strong>Blue Line → Rajiv Chowk → Yellow Line → New Delhi → Airport Express</strong> (total ~70 min) OR Blue Line → Dwarka Sec-21 → Airport Express (~65 min).</li>
+          <li>Monsoon alert: <strong>Mayur Vihar flyover service roads, Kalindi Kunj stretch</strong>, and <strong>Sarita Vihar</strong> are waterlogging-prone. DND Flyway elevated section is rain-safe.</li>
+          <li>Aqua Line (Noida–Greater Noida Metro) connects Greater Noida commuters to Noida Sector 51 Blue Line interchange.</li>
+        </ul>
+      </div>
+
+      <div class="section-header">
+        <div class="section-title">NOIDA→DELHI ROUTE OPTIONS</div>
+        <div class="section-line"></div>
+        <span class="section-badge badge-blue">LIVE CHECK</span>
+      </div>
+
+      <!-- NOIDA Route Options -->
+      <div class="route-card">
+        <div class="route-header">
+          <div>
+            <div class="route-label" style="color:var(--teal);">🥇 OPTION A — Blue Line Metro (Best for Peak)</div>
+            <div style="font-size:11px;color:var(--muted);margin-top:2px;">Noida Sec-62 / Electronic City / City Centre → Delhi · Fully congestion-free</div>
+          </div>
+          <div class="route-status status-clear"><div class="status-dot"></div> RECOMMENDED</div>
+        </div>
+        <div class="route-body">
+          <div class="route-step">
+            <div class="route-step-num" style="background:#0000FF;color:#fff;">1</div>
+            <div>
+              <div class="route-step-text">Board <strong>Blue Line</strong> from <strong>Noida Sec-62 / Electronic City / Noida City Centre / Botanical Garden</strong></div>
+              <div class="route-step-note">Frequency: Every 3–5 min peak | 0530–2300 daily</div>
+            </div>
+          </div>
+          <div class="route-step">
+            <div class="route-step-num" style="background:#0000FF;color:#fff;">2</div>
+            <div>
+              <div class="route-step-text">For <strong>Central Delhi</strong>: Alight at Rajiv Chowk, Mandi House, Pragati Maidan, or Indraprastha</div>
+              <div class="route-step-note">For Aerocity: Rajiv Chowk → Yellow Line → New Delhi → Airport Express (~70 min total)</div>
+            </div>
+          </div>
+          <div class="route-step">
+            <div class="route-step-num" style="background:#0000FF;color:#fff;">3</div>
+            <div>
+              <div class="route-step-text">For <strong>West Delhi / Aerocity</strong>: Continue to Dwarka Sec-21 → Airport Express (~65 min total from Noida City Centre)</div>
+            </div>
+          </div>
+        </div>
+        <div class="route-time-bar">
+          <div class="time-chip time-best">⚡ 25 min to Rajiv Chowk from City Centre</div>
+          <div class="time-chip time-normal">🕐 Any time — traffic-free</div>
+          <div class="time-chip time-worst">Avoid if Blue Line disruption</div>
+        </div>
+      </div>
+
+      <div class="route-card">
+        <div class="route-header">
+          <div>
+            <div class="route-label" style="color:var(--teal);">🥈 OPTION B — DND Flyway (Noida→Delhi Road)</div>
+            <div style="font-size:11px;color:var(--muted);margin-top:2px;">Best road option · Toll ₹65 · Elevated, rain-safe · South/Central Delhi</div>
+          </div>
+          <div class="route-status status-moderate"><div class="status-dot"></div> MODERATE PEAK CONGESTION</div>
+        </div>
+        <div class="route-body">
+          <div class="route-step">
+            <div class="route-step-num" style="background:var(--teal);color:#000;">1</div>
+            <div>
+              <div class="route-step-text">Enter DND from <strong>Noida Sector 14A Toll</strong> → cross Yamuna → exit at <strong>Ashram / Sarita Vihar / Lajpat Nagar</strong></div>
+              <div class="route-step-note">Toll: ₹65 | FASTag accepted | No waterlogging risk on elevated section</div>
+            </div>
+          </div>
+          <div class="route-step">
+            <div class="route-step-num" style="background:var(--teal);color:#000;">2</div>
+            <div>
+              <div class="route-step-text">For South Delhi: <strong>Ashram Chowk → Ring Road</strong> (allow for construction delays at Ashram)</div>
+              <div class="route-step-note">⚠️ Ashram Chowk lane restriction active — use Mathura Road if Ring Road congested</div>
+            </div>
+          </div>
+          <div class="route-step">
+            <div class="route-step-num" style="background:var(--teal);color:#000;">3</div>
+            <div>
+              <div class="route-step-text">For Central Delhi: DND → Lajpat Nagar → Ring Road → ITO → Central Delhi destinations</div>
+            </div>
+          </div>
+        </div>
+        <div class="route-time-bar">
+          <div class="time-chip time-best">✅ 20 min off-peak</div>
+          <div class="time-chip time-normal">⏳ 45 min peak hour</div>
+          <div class="time-chip time-worst">🔴 60+ min (0830–1000 peak)</div>
+        </div>
+      </div>
+
+      <div class="route-card">
+        <div class="route-header">
+          <div>
+            <div class="route-label" style="color:var(--teal);">🥉 OPTION C — NH-9 / Anand Vihar Corridor</div>
+            <div style="font-size:11px;color:var(--muted);margin-top:2px;">For North Delhi / Shahdara / ISBT approach · Free route, no toll</div>
+          </div>
+          <div class="route-status status-heavy"><div class="status-dot"></div> HEAVY PEAK TRAFFIC</div>
+        </div>
+        <div class="route-body">
+          <div class="route-step">
+            <div class="route-step-num" style="background:var(--teal);color:#000;">1</div>
+            <div>
+              <div class="route-step-text">NH-9 from Noida → <strong>Ghazipur border → Anand Vihar → NH-24 → East Delhi</strong></div>
+              <div class="route-step-note">⚠️ Anand Vihar crossing is a major bottleneck — RRTS work ongoing. Very slow 0800–1000.</div>
+            </div>
+          </div>
+          <div class="route-step">
+            <div class="route-step-num" style="background:var(--teal);color:#000;">2</div>
+            <div>
+              <div class="route-step-text"><strong>Kalindi Kunj Bridge</strong> alternate: Noida → Kalindi Kunj → Faridabad Road — useful for South Delhi without DND toll</div>
+              <div class="route-step-note">⚠️ Kalindi Kunj area prone to waterlogging during heavy rain — avoid post-storm</div>
+            </div>
+          </div>
+        </div>
+        <div class="route-time-bar">
+          <div class="time-chip time-best">✅ 30 min off-peak (NH-9)</div>
+          <div class="time-chip time-worst">🔴 70+ min during peak (NH-9)</div>
+        </div>
+      </div>
+
+      <!-- GREATER NOIDA SECTION -->
+      <div class="section-header" style="margin-top:6px;">
+        <div class="section-title">GREATER NOIDA COMMUTERS</div>
+        <div class="section-line"></div>
+        <span class="section-badge badge-blue">AQUA LINE</span>
+      </div>
+
+      <div class="alert-item alert-blue">
+        <div class="alert-icon">🚇</div>
+        <div class="alert-body">
+          <div class="alert-title">Aqua Line (Noida–Greater Noida Metro) — Status: Normal</div>
+          <div class="alert-desc">Connects Depot (Knowledge Park II) to <strong>Noida Sector 51</strong> where you interchange to <strong>Blue Line</strong> for Delhi. Running normally. Frequency every 7–10 min. First train ~0600, Last ~2200.</div>
+          <div class="alert-time">Source: @OfficialDMRC | delhimetrorail.com</div>
+          <span class="alert-source">DMRC</span>
+        </div>
+      </div>
+
+      <div class="alert-item alert-yellow">
+        <div class="alert-icon">🛣️</div>
+        <div class="alert-body">
+          <div class="alert-title">Yamuna Expressway → DND Connector (Greater Noida by Road)</div>
+          <div class="alert-desc">From Greater Noida via Yamuna Expressway → Noida Expressway → DND Flyway: <strong>40–55 min off-peak</strong>, <strong>75–90 min peak</strong>. Toll applicable at DND (₹65). Best road route to South/Central Delhi.</div>
+          <div class="alert-time">Source: Maps estimate + @dtptraffic</div>
+          <span class="alert-source">NHAI + DTP</span>
+        </div>
+      </div>
+
+      <!-- NOIDA SPECIFIC ALERTS -->
+      <div class="section-header" style="margin-top:6px;">
+        <div class="section-title">NOIDA CORRIDOR ALERTS — TODAY</div>
+        <div class="section-line"></div>
+        <span class="section-badge badge-red">ACTIVE</span>
+      </div>
+
+      <div class="alert-item alert-orange">
+        <div class="alert-icon">🚦</div>
+        <div class="alert-body">
+          <div class="alert-title">Anand Vihar / NH-9 — Heavy Congestion + RRTS Construction</div>
+          <div class="alert-desc">Ongoing Delhi–Meerut RRTS construction near Anand Vihar causing lane restrictions on NH-9 and Vikas Marg junction. <strong>Avoid 0800–1000.</strong> Use Blue Line Metro from Noida Sector 62 instead.</div>
+          <div class="alert-time">Source: @dtptraffic | NCRTC</div>
+          <span class="alert-source">DTP + NCRTC</span>
+        </div>
+      </div>
+
+      <div class="alert-item alert-yellow">
+        <div class="alert-icon">🌊</div>
+        <div class="alert-body">
+          <div class="alert-title">Kalindi Kunj &amp; Sarita Vihar — Waterlogging Risk Post-Rain</div>
+          <div class="alert-desc">Kalindi Kunj bridge approach and Sarita Vihar service roads historically waterlog during monsoon rain. <strong>Use DND Flyway</strong> (elevated, rain-safe) as alternate after afternoon thunderstorms today.</div>
+          <div class="alert-time">Source: DDMA / IMD Yellow Alert active</div>
+          <span class="alert-source">DDMA + IMD</span>
+        </div>
+      </div>
+
+      <div class="alert-item alert-green">
+        <div class="alert-icon">🚇</div>
+        <div class="alert-body">
+          <div class="alert-title">Blue Line Metro — Normal Service, Best Option Today</div>
+          <div class="alert-desc">Blue Line running fully normal. <strong>For peak hour commute from Noida, Blue Line is unambiguously the best choice.</strong> Board at Noida City Centre, Botanical Garden, Electronic City, or Sector 62.</div>
+          <div class="alert-time">Source: @OfficialDMRC</div>
+          <span class="alert-source">DMRC</span>
+        </div>
+      </div>
+
+      <div class="alert-item alert-orange">
+        <div class="alert-icon">🚧</div>
+        <div class="alert-body">
+          <div class="alert-title">Noida Expressway Sector 18 Entry — Lane Narrowing</div>
+          <div class="alert-desc">Sector 18 Noida Expressway entry has one lane under maintenance work. <strong>Use Sector 25 or Sector 37 entry</strong> points to avoid bottleneck at peak hours.</div>
+          <div class="alert-time">Source: Noida Authority / @dtptraffic</div>
+          <span class="alert-source">Noida Authority</span>
+        </div>
+      </div>
+
+      <!-- NOIDA QUICK LINKS -->
+      <div class="section-header" style="margin-top:6px;">
+        <div class="section-title">NOIDA TRAVEL QUICK LINKS</div>
+        <div class="section-line"></div>
+      </div>
+      <div class="card">
+        <div class="quick-grid">
+          <a href="https://maps.google.com/?q=Noida+City+Centre+to+Delhi+Aerocity" target="_blank" class="quick-btn"><span class="quick-icon">🗺️</span>Maps: Noida→Aerocity</a>
+          <a href="https://www.delhimetrorail.com" target="_blank" class="quick-btn"><span class="quick-icon">🚇</span>Blue Line Status</a>
+          <a href="https://maps.google.com/?q=DND+Flyway+traffic" target="_blank" class="quick-btn"><span class="quick-icon">🛣️</span>DND Flyway Traffic</a>
+          <a href="https://traffic.delhipolice.gov.in" target="_blank" class="quick-btn"><span class="quick-icon">🚦</span>Delhi Traffic Police</a>
+        </div>
+      </div>
+
+    </div>
+
+  </main>
+</div>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="footer-note">⚠️ This is a pre-loaded offline navigator. Always tap sources above to verify live conditions before travel. Last compiled: <span id="footer-date">—</span></div>
+  <div class="footer-sources">
+    <span class="footer-tag">@dtptraffic</span>
+    <span class="footer-tag">@OfficialDMRC</span>
+    <span class="footer-tag">@ndmaindia</span>
+    <span class="footer-tag">@Indiametdept</span>
+    <span class="footer-tag">@DelhiPolice</span>
+    <span class="footer-tag">@RailMinIndia</span>
+    <span class="footer-tag">@RMC_NewDelhi</span>
+    <span class="footer-tag">@IRCTCofficial</span>
+  </div>
+</footer>
+
+<script>
+  // DATETIME
+  function updateTime() {
+    const now = new Date();
+    const opts = { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true, timeZone: 'Asia/Kolkata' };
+    document.getElementById('datetime-display').textContent = now.toLocaleString('en-IN', opts) + ' IST';
+    document.getElementById('footer-date').textContent = now.toLocaleString('en-IN', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Kolkata' });
+  }
+  updateTime();
+  setInterval(updateTime, 1000);
+
+  // TABS
+  function switchTab(name) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + name).classList.add('active');
+    event.target.classList.add('active');
+  }
+
+  // CONGESTION TIME CHART
+  const chartData = [
+    { label: '5AM', val: 10, color: 'var(--green)' },
+    { label: '6AM', val: 25, color: 'var(--green)' },
+    { label: '7AM', val: 55, color: 'var(--yellow)' },
+    { label: '8AM', val: 90, color: 'var(--red)' },
+    { label: '9AM', val: 95, color: 'var(--red)' },
+    { label: '10AM', val: 75, color: 'var(--orange)' },
+    { label: '11AM', val: 50, color: 'var(--yellow)' },
+    { label: '12PM', val: 45, color: 'var(--yellow)' },
+    { label: '1PM', val: 55, color: 'var(--yellow)' },
+    { label: '2PM', val: 40, color: 'var(--yellow)' },
+    { label: '3PM', val: 45, color: 'var(--yellow)' },
+    { label: '4PM', val: 65, color: 'var(--orange)' },
+    { label: '5PM', val: 92, color: 'var(--red)' },
+    { label: '6PM', val: 95, color: 'var(--red)' },
+    { label: '7PM', val: 85, color: 'var(--red)' },
+    { label: '8PM', val: 60, color: 'var(--orange)' },
+    { label: '9PM', val: 35, color: 'var(--yellow)' },
+    { label: '10PM', val: 20, color: 'var(--green)' },
+  ];
+
+  const chartEl = document.getElementById('time-chart');
+  const maxH = 54;
+  const now = new Date();
+  const currentHour = now.getHours();
+
+  chartData.forEach(d => {
+    const barH = Math.max(4, (d.val / 100) * maxH);
+    const hourNum = parseInt(d.label);
+    const isNow = (hourNum === currentHour || (d.label.includes('PM') && hourNum + 12 === currentHour));
+    const wrap = document.createElement('div');
+    wrap.className = 'time-bar-wrap';
+    const val = document.createElement('div');
+    val.className = 'time-val';
+    val.style.color = d.color;
+    val.style.fontSize = '8px';
+    window.SafeRender.renderText(val, d.val + '%');
+    const bar = document.createElement('div');
+    bar.className = 'time-bar';
+    bar.style.height = barH + 'px';
+    bar.style.background = d.color;
+    bar.style.opacity = isNow ? '1' : '0.6';
+    if (isNow) bar.style.boxShadow = '0 0 8px ' + d.color;
+    const label = document.createElement('div');
+    label.className = 'time-label';
+    if (isNow) {
+      label.style.color = 'var(--white)';
+      label.style.fontWeight = '700';
+    }
+    window.SafeRender.renderText(label, d.label + (isNow ? '◀' : ''));
+    wrap.appendChild(val);
+    wrap.appendChild(bar);
+    wrap.appendChild(label);
+    chartEl.appendChild(wrap);
+  });
+
+  // DYNAMIC TICKER based on time of day
+  const hour = new Date().getHours();
+  let dynamicTip = '';
+  if (hour >= 5 && hour < 8) {
+    dynamicTip = '🌅 EARLY MORNING: Best time to drive to Aerocity — roads clear. Take NH-48 directly. ';
+  } else if (hour >= 8 && hour < 11) {
+    dynamicTip = '⚠️ PEAK HOUR: Avoid NH-48 Mahipalpur now. Use Airport Express Metro — fastest option. ';
+  } else if (hour >= 11 && hour < 15) {
+    dynamicTip = '✅ SHOULDER TIME: Moderate traffic. NH-48 passable. Good window for road travel. ';
+  } else if (hour >= 15 && hour < 20) {
+    dynamicTip = '🌧️ THUNDERSTORM RISK + PEAK HOUR: Metro strongly recommended. Check @dtptraffic for waterlogging updates. ';
+  } else {
+    dynamicTip = '🌙 EVENING/NIGHT: Traffic easing. NH-48 clear. Airport Express last train at 23:30. ';
+  }
+
+  document.getElementById('ticker-text').textContent =
+    dynamicTip +
+    '🌦 IMD ALERT: Yellow Alert active — Thunderstorms 3–7 PM today · ' +
+    '🚦 NH-48 Mahipalpur: Congested — use Shivaji Marg bypass · ' +
+    '🏙️ GURGAON: Yellow Line Metro fastest option — NH-48 Iffco Chowk heavy 0800–1000 · ' +
+    '🌆 NOIDA: Blue Line normal — DND Flyway clear, Anand Vihar/NH-9 heavy · ' +
+    '🚇 Airport Express: Normal service — 19 min New Delhi to Aerocity · ' +
+    '🌊 Minto Road Underpass: FLOODED — use Tilak Marg · ' +
+    '🚧 Ashram Chowk: Lane restriction — allow +15 min · ' +
+    '✅ Best Aerocity option TODAY: Airport Express Metro from New Delhi Station · ' +
+    '📱 Verify live: traffic.delhipolice.gov.in | delhimetrorail.com | mausam.imd.gov.in';
+</script>
+</div>
+<script src="../assets/js/app-events.js"></script>
+<script src="../utils/renderRiskBadge.js"></script>
+<script src="../utils/renderRiskBadges.js"></script>
+<script src="../utils/loadCityRisk.js"></script>
+<script src="../assets/js/shared.js"></script>
+</body>
+</html>
+
+
+
+

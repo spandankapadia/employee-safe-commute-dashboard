@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://firestore.googleapis.com; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Employee Safe Commute Dashboard</title>
+  <meta name="description" content="Employee commute and safety dashboard for monsoon, storm, traffic, public transport, and emergency awareness.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="escd-home">
+  <header class="escd-header">
+    <a class="escd-brand" href="index.html" aria-label="Employee Safe Commute Dashboard home">
+      <span class="escd-brand-mark" aria-hidden="true">ESC</span>
+      <span>
+        <strong>Employee Safe Commute Dashboard</strong>
+        <small>Facilities and Administration</small>
+      </span>
+    </a>
+    <nav class="escd-nav" aria-label="Primary navigation">
+      <a href="cities/mumbai.html">Mumbai</a>
+      <a href="cities/delhi.html">Delhi</a>
+      <a href="cities/bengaluru.html">Bengaluru</a>
+      <a href="#emergency-contacts">Emergency Contacts</a>
+      <a href="#source-links">Source Links</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="escd-hero" aria-labelledby="page-title">
+      <div class="escd-hero-copy">
+        <p class="escd-kicker">Employee commute and safety awareness</p>
+        <h1 id="page-title">Choose your city dashboard before you travel.</h1>
+        <p class="escd-lede">
+          A polished company safety tool for monsoon, storm, traffic, public
+          transport, and emergency commute awareness across key office locations.
+        </p>
+        <div class="escd-actions" aria-label="Primary city dashboard links">
+          <a class="escd-button escd-button-primary" href="cities/mumbai.html">Open Mumbai Dashboard</a>
+          <a class="escd-button" href="cities/delhi.html">Open Delhi Dashboard</a>
+          <a class="escd-button" href="cities/bengaluru.html">Open Bengaluru Dashboard</a>
+          <button class="escd-button" type="button" data-check-updates data-city="Employee Safe Commute Portal" data-refresh-result="home-refresh-result" data-refresh-lifecycle="home-refresh-lifecycle">Check for Updates</button>
+        </div>
+      </div>
+      <aside class="escd-status-panel" aria-label="Dashboard purpose">
+        <img class="escd-panel-icon" src="assets/icons/commute.svg" alt="">
+        <p class="escd-kicker">Operating note</p>
+        <h2>Verify before travel</h2>
+        <p class="escd-disclaimer">Verify official sources before travel during severe weather or emergency conditions.</p>
+        <div class="escd-data-warning" role="status">Live data unavailable. Demo mode is disabled by default.<small>Use city source links and official channels before travel.</small></div>
+        <div class="escd-timestamp">
+          Last refresh attempt: <strong data-last-refresh-attempt>Loading...</strong><br>
+          Last successful fetch: <strong data-last-success-for="Employee Safe Commute Portal">Checking...</strong><br>
+          Last source verification: <strong data-last-verification-for="Employee Safe Commute Portal">Checking...</strong><br>
+          Data age: <strong data-data-age-for="Employee Safe Commute Portal">Checking...</strong><br>
+          Source freshness status: <strong data-source-freshness-for="Employee Safe Commute Portal">Checking...</strong>
+        </div>
+        <p class="escd-refresh-note">Checking sources asks the backend CAP endpoint for validated JSON. It does not guarantee that official agencies have published new updates.</p>
+        <div class="escd-refresh-result" id="home-refresh-result" role="status">No source recheck requested yet.</div>
+        <div id="home-refresh-lifecycle" data-refresh-lifecycle></div>
+      </aside>
+    </section>
+
+    <section class="escd-city-grid" aria-labelledby="city-title">
+      <div class="escd-section-heading">
+        <p class="escd-kicker">City dashboards</p>
+        <h2 id="city-title">Select the location relevant to your commute</h2>
+      </div>
+
+      <a class="escd-city-card escd-city-card-mumbai" href="cities/mumbai.html">
+        <img class="escd-card-icon" src="assets/icons/weather.svg" alt="">
+        <span class="escd-card-label">Mumbai Daily Navigator</span>
+        <div class="escd-card-topline">
+          <strong>Mumbai</strong>
+          <span class="escd-risk escd-risk-unavailable" data-city-risk="mumbai" data-risk-for="mumbai" aria-label="Mumbai CAP risk unavailable">Unavailable</span>
+        </div>
+        <p>City intelligence for weather, rail, metro, road traffic, coastal alerts, and emergency sources.</p>
+        <span class="escd-card-link">Open Mumbai Dashboard</span>
+      </a>
+
+      <a class="escd-city-card escd-city-card-delhi" href="cities/delhi.html">
+        <img class="escd-card-icon" src="assets/icons/commute.svg" alt="">
+        <span class="escd-card-label">Delhi Daily Navigator</span>
+        <div class="escd-card-topline">
+          <strong>Delhi NCR</strong>
+          <span class="escd-risk escd-risk-unavailable" data-city-risk="delhi" data-risk-for="delhi" aria-label="Delhi CAP risk unavailable">Unavailable</span>
+        </div>
+        <p>Aerocity and city commute awareness across weather, metro, traffic, buses, rail, and public safety.</p>
+        <span class="escd-card-link">Open Delhi Dashboard</span>
+      </a>
+
+      <a class="escd-city-card escd-city-card-bengaluru" href="cities/bengaluru.html">
+        <img class="escd-card-icon" src="assets/icons/weather.svg" alt="">
+        <span class="escd-card-label">Bengaluru Intelligence</span>
+        <div class="escd-card-topline">
+          <strong>Bengaluru</strong>
+          <span class="escd-risk escd-risk-unavailable" data-city-risk="bengaluru" data-risk-for="bengaluru" aria-label="Bengaluru CAP risk unavailable">Unavailable</span>
+        </div>
+        <p>RMZ Millenia commuter brief for city weather, traffic, metro, rail, civic updates, and route checks.</p>
+        <span class="escd-card-link">Open Bengaluru Dashboard</span>
+      </a>
+    </section>
+
+    <section class="escd-ops-grid" aria-labelledby="ops-title">
+      <div class="escd-section-heading">
+        <p class="escd-kicker">Quick checks</p>
+        <h2 id="ops-title">Before leaving home or office</h2>
+      </div>
+      <article class="escd-ops-card">
+        <h3>Commute Risk Guide</h3>
+        <div class="escd-risk-list" aria-label="Risk legend">
+          <span><b class="escd-dot escd-dot-red"></b>Red: avoid non-essential travel</span>
+          <span><b class="escd-dot escd-dot-amber"></b>Amber: allow extra time and verify route</span>
+          <span><b class="escd-dot escd-dot-green"></b>Green: all critical sources live</span>
+        </div>
+      </article>
+      <article class="escd-ops-card" id="source-links">
+        <h3>Source Status</h3>
+        <div data-source-health data-city="Employee Safe Commute Portal"></div>
+        <div data-source-verification data-city="Employee Safe Commute Portal"></div>
+      </article>
+      <article class="escd-ops-card" id="emergency-contacts">
+        <h3>Emergency Contacts</h3>
+        <p>Use local emergency services, city police, disaster management, office security, and facilities contacts as applicable.</p>
+        <div class="escd-actions escd-actions-tight">
+          <a class="escd-button" href="#emergency-contacts">View Emergency Contacts</a>
+          <a class="escd-button" href="#source-links">View Source Links</a>
+        </div>
+      </article>
+    </section>
+
+    <section class="escd-info-band" aria-labelledby="guidance-title">
+      <div>
+        <h2 id="guidance-title">Use this as a decision-support guide</h2>
+        <p>
+          The dashboards consolidate public information sources so employees can
+          plan commute timing, choose safer routes, and stay aware during weather
+          or transport disruption events.
+        </p>
+        <p class="escd-disclaimer">Verify official sources before travel during severe weather or emergency conditions.</p>
+      </div>
+      <a class="escd-button" href="docs/Project%20Status%20Report.docx">Open project status report</a>
+    </section>
+  </main>
+
+  <footer class="escd-footer">
+    <span>Employee Safe Commute Dashboard</span>
+    <span>Last organized for project use in <span data-current-year></span></span>
+  </footer>
+
+  <script type="module" src="main.js"></script>
+</body>
+</html>
